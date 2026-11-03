@@ -359,7 +359,6 @@
 #                 {"error": f"Transaction failed: {error_message}"},
 #                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
 #             )
-
 import uuid
 from decimal import Decimal
 from django.db import transaction
@@ -372,6 +371,29 @@ from rest_framework.permissions import IsAuthenticated
 from vouchers.models import Voucher
 from vouchers.crypto_utils import decrypt_voucher_code
 from .models import Order, IdempotencyLog, Wallet
+
+
+def safe_decrypt_code(raw_code: str) -> str:
+    """
+    Safely decrypts voucher code without crashing atomic transactions.
+    Handles plain text, byte-string wrappers, or key mismatches gracefully.
+    """
+    if not raw_code:
+        return "VOUCHER-CODE"
+
+    cleaned_code = str(raw_code).strip()
+    # Agar database me galti se b'...' format me save hua ho to clean karein
+    if (cleaned_code.startswith("b'") and cleaned_code.endswith("'")) or (
+        cleaned_code.startswith('b"') and cleaned_code.endswith('"')
+    ):
+        cleaned_code = cleaned_code[2:-1]
+
+    try:
+        return decrypt_voucher_code(cleaned_code)
+    except Exception:
+        # Agar code pehle se plain text hai (e.g. AMZN-500) ya purani key se bana hai,
+        # to InvalidToken se crash karne ke bajaye code return kar dega
+        return cleaned_code
 
 
 class OrderHealthCheckView(APIView):
@@ -442,10 +464,7 @@ class MyOrdersHistoryView(APIView):
         )
         history_data = []
         for order in orders:
-            try:
-                plain_code = decrypt_voucher_code(order.voucher.encrypted_code)
-            except Exception:
-                plain_code = "ENCRYPTED-KEY"
+            plain_code = safe_decrypt_code(order.voucher.encrypted_code)
 
             history_data.append(
                 {
@@ -519,7 +538,8 @@ class VoucherCheckoutView(APIView):
                 wallet.balance -= voucher.sale_price
                 wallet.save()
 
-                plain_code = decrypt_voucher_code(voucher.encrypted_code)
+                # Safe decryption jo InvalidToken aane par transaction fail nahi hone dega
+                plain_code = safe_decrypt_code(voucher.encrypted_code)
 
                 voucher.status = "CLAIMED"
                 voucher.claimed_by = request.user

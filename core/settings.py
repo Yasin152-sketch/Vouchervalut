@@ -223,12 +223,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Development Secret Key (Production me ise .env me rakhte hain)
 SECRET_KEY = "django-insecure-vouchervault-super-secret-key-change-later"
-
+FERNET_KEY = "PAlxMlM7vsqTocYpTeGZfBuZKQdiCdpLXxmwV1kyYEw="  # Ya apni terminal se generate ki hui key
 DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 
 INSTALLED_APPS = [
+    "unfold",
+    "unfold.contrib.filters",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -242,6 +244,74 @@ INSTALLED_APPS = [
     "vouchers",
     "orders",
 ]
+
+from django.urls import reverse_lazy
+
+UNFOLD = {
+    "SITE_TITLE": "VoucherVault Admin",
+    "SITE_HEADER": "VoucherVault Control Center",
+    "SITE_SYMBOL": "confirmation_number",  # Material icon
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+    "COLORS": {
+        "primary": {
+            "50": "250 245 255",
+            "100": "243 232 255",
+            "200": "233 213 255",
+            "300": "216 180 254",
+            "400": "192 132 252",
+            "500": "168 85 247",
+            "600": "147 51 234",
+            "700": "126 34 206",
+            "800": "107 33 168",
+            "900": "88 28 135",
+            "950": "59 7 100",
+        },
+    },
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": True,
+        "navigation": [
+            {
+                "title": "FinTech Management",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Vouchers",
+                        "icon": "redeem",
+                        "link": reverse_lazy("admin:vouchers_voucher_changelist"),
+                    },
+                    {
+                        "title": "Orders",
+                        "icon": "receipt_long",
+                        "link": reverse_lazy("admin:orders_order_changelist"),
+                    },
+                    {
+                        "title": "User Wallets",
+                        "icon": "account_balance_wallet",
+                        "link": reverse_lazy("admin:orders_wallet_changelist"),
+                    },
+                    {
+                        "title": "Idempotency Logs",
+                        "icon": "security",
+                        "link": reverse_lazy("admin:orders_idempotencylog_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Users & Access",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Users",
+                        "icon": "people",
+                        "link": reverse_lazy("admin:auth_user_changelist"),
+                    },
+                ],
+            },
+        ],
+    },
+}
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -326,9 +396,9 @@ REST_FRAMEWORK = {
 
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(days=1),   # 15 minute me token expire hoga
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),      # 7 din baad re-login chahiye
-    'ROTATE_REFRESH_TOKENS': True,
-    'BLACKLIST_AFTER_ROTATION': True,
-    'AUTH_HEADER_TYPES': ('Bearer',),
+    "ACCESS_TOKEN_LIFETIME": timedelta(days=1),  # 15 minute me token expire hoga
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),  # 7 din baad re-login chahiye
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "AUTH_HEADER_TYPES": ("Bearer",),
 }
