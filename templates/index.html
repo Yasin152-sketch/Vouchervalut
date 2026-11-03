@@ -7,7 +7,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', TemplateView.as_view(template_name='index.html'), name='home'),
 ] -->
-
+<!-- 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,4 +18,1887 @@ urlpatterns = [
 <body>
     <h2>this is simple document on here!</h2>
 </body>
+</html> -->
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VoucherVault | Secure Digital Voucher Marketplace</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "sans-serif"],
+              mono: ['"JetBrains Mono"', "monospace"],
+            },
+            colors: {
+              vault: {
+                500: "#6366f1",
+                600: "#4f46e5",
+                900: "#0f172a",
+                950: "#090d16",
+              },
+            },
+            animation: {
+              "pulse-slow": "pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Canvas Confetti (Celebration animation) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Vanilla Tilt (3D Card Hover Effect) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+
+    <!-- Alpine.js (Reactive Controller) -->
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"
+    ></script>
+
+    <style>
+      [x-cloak] {
+        display: none !important;
+      }
+      .glass-panel {
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .glass-card {
+        background: linear-gradient(
+          135deg,
+          rgba(30, 41, 59, 0.7) 0%,
+          rgba(15, 23, 42, 0.85) 100%
+        );
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .glass-card:hover {
+        border-color: rgba(99, 102, 241, 0.5);
+        box-shadow: 0 14px 35px -10px rgba(99, 102, 241, 0.3);
+      }
+      .glow-orb {
+        position: absolute;
+        border-radius: 9999px;
+        filter: blur(110px);
+        pointer-events: none;
+        z-index: -10;
+      }
+    </style>
+  </head>
+
+  <body
+    class="bg-vault-950 text-slate-100 font-sans min-h-screen relative overflow-x-hidden selection:bg-indigo-500 selection:text-white"
+    x-data="voucherVaultApp()"
+    x-init="init()"
+  >
+    <!-- Ambient Glowing Background Spheres -->
+    <div
+      class="glow-orb w-96 h-96 bg-indigo-600/25 top-0 -left-20 animate-pulse-slow"
+    ></div>
+    <div
+      class="glow-orb w-[500px] h-[500px] bg-purple-600/20 top-72 right-0"
+    ></div>
+    <div class="glow-orb w-80 h-80 bg-emerald-600/15 bottom-20 left-1/3"></div>
+
+    <!-- Toast Notification Banner -->
+    <div
+      class="fixed bottom-6 right-6 z-50 flex flex-col space-y-2 pointer-events-none"
+      x-cloak
+    >
+      <template x-for="t in toasts" :key="t.id">
+        <div
+          class="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border text-sm transition-all duration-300 transform"
+          :class="{
+                    'bg-slate-900/95 border-emerald-500/40 text-emerald-300': t.type === 'success',
+                    'bg-slate-900/95 border-rose-500/40 text-rose-300': t.type === 'error',
+                    'bg-slate-900/95 border-indigo-500/40 text-indigo-300': t.type === 'info'
+                 }"
+        >
+          <i
+            :data-lucide="t.type === 'success' ? 'check-circle-2' : (t.type === 'error' ? 'alert-circle' : 'info')"
+            class="w-5 h-5 flex-shrink-0"
+          ></i>
+          <span x-text="t.message"></span>
+        </div>
+      </template>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between"
+      >
+        <!-- Brand Logo -->
+        <div
+          class="flex items-center space-x-3 cursor-pointer"
+          @click="switchTab('marketplace')"
+        >
+          <div
+            class="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-600/30"
+          >
+            <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <span
+              class="font-bold text-xl tracking-tight text-white flex items-center gap-1"
+            >
+              Voucher<span
+                class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400"
+                >Vault</span
+              >
+            </span>
+            <span
+              class="text-[10px] text-slate-400 uppercase tracking-widest block font-medium"
+              >AES-256 Protected</span
+            >
+          </div>
+        </div>
+
+        <!-- Center Interactive URL / View Switcher Tabs -->
+        <div
+          class="hidden md:flex items-center space-x-1 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800"
+        >
+          <button
+            @click="switchTab('marketplace')"
+            :class="activeTab === 'marketplace' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-400 hover:text-white'"
+            class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2"
+          >
+            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+            <span>Marketplace</span>
+          </button>
+          <button
+            @click="switchTab('wallet')"
+            :class="activeTab === 'wallet' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-400 hover:text-white'"
+            class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2"
+          >
+            <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+            <span>Wallet Studio</span>
+          </button>
+          <button
+            @click="switchTab('orders')"
+            :class="activeTab === 'orders' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-400 hover:text-white'"
+            class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2"
+          >
+            <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
+            <span>My Claimed Vault</span>
+          </button>
+          <button
+            @click="switchTab('diagnostics')"
+            :class="activeTab === 'diagnostics' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-400 hover:text-white'"
+            class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2"
+          >
+            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+            <span>API &amp; JWT Lab</span>
+          </button>
+        </div>
+
+        <!-- Right Actions: Wallet & User Auth -->
+        <div class="flex items-center space-x-3 sm:space-x-4">
+          <template x-if="isAuthenticated">
+            <div class="flex items-center gap-2">
+              <button
+                @click="topupModalOpen = true"
+                class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 transition-all hover:border-emerald-500/40 group"
+              >
+                <i
+                  data-lucide="wallet"
+                  class="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform"
+                ></i>
+                <div class="text-left">
+                  <span class="text-[10px] text-slate-400 block -mb-1"
+                    >Wallet</span
+                  >
+                  <span
+                    class="text-sm font-bold text-emerald-400"
+                    x-text="'₹' + (walletBalance || '0.00')"
+                    >₹0.00</span
+                  >
+                </div>
+                <span
+                  class="hidden sm:inline-block ml-1 text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded-md font-semibold"
+                  >+ Top Up</span
+                >
+              </button>
+
+              <div
+                class="flex items-center gap-2 pl-2 border-l border-slate-800"
+              >
+                <div class="hidden lg:flex flex-col text-right">
+                  <span
+                    class="text-xs font-semibold text-slate-200"
+                    x-text="username"
+                    >User</span
+                  >
+                  <span
+                    class="text-[10px] text-emerald-400 flex items-center justify-end gap-1"
+                  >
+                    <span
+                      class="w-1.5 h-1.5 rounded-full bg-emerald-400"
+                    ></span>
+                    JWT Active
+                  </span>
+                </div>
+                <button
+                  @click="logout()"
+                  title="Logout"
+                  class="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 hover:text-rose-400 border border-slate-700/80 flex items-center justify-center transition-colors text-slate-400"
+                >
+                  <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </template>
+
+          <template x-if="!isAuthenticated">
+            <button
+              @click="loginModalOpen = true"
+              class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition-all shadow-lg shadow-indigo-600/30 hover:scale-[1.02] active:scale-95"
+            >
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+              <span>Login / JWT Auth</span>
+            </button>
+          </template>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Bar -->
+      <div
+        class="flex md:hidden items-center justify-around border-t border-slate-800/80 bg-slate-950/90 py-2 px-2"
+      >
+        <button
+          @click="switchTab('marketplace')"
+          :class="activeTab === 'marketplace' ? 'text-indigo-400' : 'text-slate-400'"
+          class="flex flex-col items-center text-[11px] font-semibold gap-1"
+        >
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i><span>Market</span>
+        </button>
+        <button
+          @click="switchTab('wallet')"
+          :class="activeTab === 'wallet' ? 'text-indigo-400' : 'text-slate-400'"
+          class="flex flex-col items-center text-[11px] font-semibold gap-1"
+        >
+          <i data-lucide="wallet" class="w-4 h-4"></i><span>Wallet</span>
+        </button>
+        <button
+          @click="switchTab('orders')"
+          :class="activeTab === 'orders' ? 'text-indigo-400' : 'text-slate-400'"
+          class="flex flex-col items-center text-[11px] font-semibold gap-1"
+        >
+          <i data-lucide="ticket" class="w-4 h-4"></i><span>My Vault</span>
+        </button>
+        <button
+          @click="switchTab('diagnostics')"
+          :class="activeTab === 'diagnostics' ? 'text-indigo-400' : 'text-slate-400'"
+          class="flex flex-col items-center text-[11px] font-semibold gap-1"
+        >
+          <i data-lucide="activity" class="w-4 h-4"></i><span>API Lab</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- TAB 1: MARKETPLACE (/api/v1/vouchers/ & /api/v1/orders/checkout/) -->
+    <!-- ========================================== -->
+    <div x-show="activeTab === 'marketplace'" x-cloak>
+      <header
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 text-center relative"
+      >
+        <div
+          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-300 border border-indigo-500/25 mb-5 backdrop-blur-md"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span
+            >Connected to <code>GET /api/v1/vouchers/</code> &amp;
+            <code>POST /api/v1/orders/checkout/</code></span
+          >
+        </div>
+
+        <h1
+          class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-tight"
+        >
+          Claim Verified Brand Vouchers with <br />
+          <span
+            class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400"
+          >
+            Instant AES-256 Decryption
+          </span>
+        </h1>
+
+        <p
+          class="text-slate-400 mt-4 text-base sm:text-lg max-w-2xl mx-auto font-normal"
+        >
+          Buy digital discount gift cards securely. Once claimed, our atomic
+          backend locks the database row, deducts test wallet funds, and
+          decrypts the secret code in real time.
+        </p>
+
+        <div class="mt-8 max-w-2xl mx-auto flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-grow">
+            <i
+              data-lucide="search"
+              class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"
+            ></i>
+            <input
+              type="text"
+              x-model="searchQuery"
+              placeholder="Search brand or voucher title..."
+              class="w-full bg-slate-900/90 border border-slate-700/80 rounded-2xl pl-12 pr-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+            />
+          </div>
+
+          <select
+            x-model="selectedBrand"
+            class="bg-slate-900/90 border border-slate-700/80 rounded-2xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-indigo-500"
+          >
+            <option value="ALL">All Brands</option>
+            <template x-for="b in uniqueBrands" :key="b">
+              <option :value="b" x-text="b"></option>
+            </template>
+          </select>
+        </div>
+      </header>
+
+      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div
+          class="flex items-center justify-between mb-8 pb-4 border-b border-slate-800"
+        >
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
+              <span>Available Vouchers</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Select any voucher to checkout atomically with database
+              concurrency locking.
+            </p>
+          </div>
+
+          <button
+            @click="loadVouchers()"
+            :disabled="isLoadingVouchers"
+            class="flex items-center gap-1.5 text-xs text-slate-400 hover:text-indigo-300 py-1.5 px-3 rounded-lg bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition"
+          >
+            <i
+              data-lucide="refresh-cw"
+              class="w-3.5 h-3.5"
+              :class="{ 'animate-spin': isLoadingVouchers }"
+            ></i>
+            <span>Refresh API</span>
+          </button>
+        </div>
+
+        <!-- Skeleton Loading State -->
+        <div
+          x-show="isLoadingVouchers"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
+          <template x-for="i in 6" :key="i">
+            <div
+              class="h-64 rounded-2xl bg-slate-900/60 border border-slate-800 animate-pulse p-6 flex flex-col justify-between"
+            >
+              <div class="space-y-3">
+                <div class="h-5 bg-slate-800 rounded w-1/3"></div>
+                <div class="h-7 bg-slate-800 rounded w-4/5"></div>
+              </div>
+              <div class="h-10 bg-slate-800 rounded-xl w-full"></div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Empty State -->
+        <div
+          x-show="!isLoadingVouchers && filteredVouchers.length === 0"
+          class="text-center py-16 px-4 glass-card rounded-3xl max-w-md mx-auto my-8 border border-slate-800"
+        >
+          <div
+            class="w-16 h-16 rounded-2xl bg-slate-800 flex items-center justify-center mx-auto mb-4 text-slate-400"
+          >
+            <i data-lucide="package-search" class="w-8 h-8"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">No Vouchers In Database</h3>
+          <p class="text-sm text-slate-400 mt-1">
+            Django admin (`/admin/`) me jakar vouchers add karein ya preview
+            cards load karein.
+          </p>
+          <div class="flex items-center justify-center gap-3 mt-5">
+            <button
+              @click="loadSampleVouchers()"
+              class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition"
+            >
+              Load Preview Demo Cards
+            </button>
+            <a
+              href="/admin/"
+              target="_blank"
+              class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition"
+            >
+              Open Django Admin
+            </a>
+          </div>
+        </div>
+
+        <!-- Cards Grid with 3D Tilt -->
+        <div
+          x-show="!isLoadingVouchers && filteredVouchers.length > 0"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
+          <template x-for="voucher in filteredVouchers" :key="voucher.id">
+            <div
+              class="glass-card rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 relative group overflow-hidden tilt-card"
+              :data-tilt="true"
+              data-tilt-max="7"
+              data-tilt-glare="true"
+              data-tilt-max-glare="0.12"
+            >
+              <div
+                class="absolute -top-12 -right-12 w-24 h-24 bg-indigo-500/20 rounded-full blur-2xl group-hover:bg-indigo-500/35 transition-all"
+              ></div>
+
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span
+                    class="text-xs font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-3 py-1 rounded-full"
+                    x-text="voucher.brand"
+                  ></span>
+                  <span
+                    class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full"
+                    x-text="getDiscountBadge(voucher)"
+                  ></span>
+                </div>
+
+                <h3
+                  class="text-lg font-bold text-white group-hover:text-indigo-300 transition-colors line-clamp-2"
+                  x-text="voucher.title"
+                ></h3>
+
+                <div
+                  class="mt-5 pt-4 border-t border-slate-800/80 flex items-baseline justify-between"
+                >
+                  <div>
+                    <span
+                      class="text-[11px] text-slate-500 block uppercase tracking-wider"
+                      >Sale Price</span
+                    >
+                    <span
+                      class="text-2xl font-extrabold text-white"
+                      x-text="'₹' + voucher.sale_price"
+                    ></span>
+                  </div>
+                  <div class="text-right">
+                    <span
+                      class="text-[11px] text-slate-500 block uppercase tracking-wider"
+                      >Original</span
+                    >
+                    <span
+                      class="text-sm font-semibold line-through text-slate-500"
+                      x-text="'₹' + voucher.original_price"
+                    ></span>
+                  </div>
+                </div>
+
+                <div
+                  class="mt-4 flex items-center justify-between text-[11px] text-slate-400 bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/60"
+                >
+                  <span class="flex items-center gap-1.5">
+                    <i
+                      data-lucide="lock"
+                      class="w-3.5 h-3.5 text-indigo-400"
+                    ></i>
+                    <span>AES-256 Encrypted</span>
+                  </span>
+                  <span
+                    class="flex items-center gap-1 text-emerald-400 font-medium"
+                  >
+                    <span
+                      class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"
+                    ></span>
+                    <span x-text="voucher.status"></span>
+                  </span>
+                </div>
+              </div>
+
+              <button
+                @click="claimVoucher(voucher)"
+                :disabled="claimingVoucherId === voucher.id || voucher.status === 'CLAIMED'"
+                class="mt-6 w-full py-3 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2"
+                :class="voucher.status === 'CLAIMED' 
+                                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700' 
+                                    : 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-lg shadow-indigo-600/25 active:scale-95'"
+              >
+                <template x-if="claimingVoucherId === voucher.id">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                    <span>Processing Atomic Lock...</span>
+                  </div>
+                </template>
+
+                <template x-if="claimingVoucherId !== voucher.id">
+                  <div class="flex items-center gap-2">
+                    <i
+                      :data-lucide="voucher.status === 'CLAIMED' ? 'check' : 'zap'"
+                      class="w-4 h-4"
+                    ></i>
+                    <span
+                      x-text="voucher.status === 'CLAIMED' ? 'Already Claimed' : 'Claim Voucher Now'"
+                    ></span>
+                  </div>
+                </template>
+              </button>
+            </div>
+          </template>
+        </div>
+      </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: WALLET STUDIO (/api/v1/orders/wallet/) -->
+    <!-- ========================================== -->
+    <div
+      x-show="activeTab === 'wallet'"
+      x-cloak
+      class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
+    >
+      <div class="text-center mb-10">
+        <span
+          class="px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+        >
+          GET &amp; POST /api/v1/orders/wallet/
+        </span>
+        <h2 class="text-3xl font-extrabold text-white mt-3">
+          Interactive Wallet Studio
+        </h2>
+        <p class="text-slate-400 text-sm mt-1">
+          Manage your in-app test currency for instant atomic voucher checkouts.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <!-- 3D Virtual Debit/Vault Card -->
+        <div
+          class="tilt-card rounded-3xl p-8 bg-gradient-to-br from-indigo-600 via-indigo-900 to-slate-950 border border-indigo-400/30 shadow-2xl relative overflow-hidden h-64 flex flex-col justify-between"
+        >
+          <div
+            class="absolute -right-10 -bottom-10 w-44 h-44 bg-purple-500/20 rounded-full blur-2xl"
+          ></div>
+          <div class="flex items-center justify-between">
+            <span
+              class="text-xs font-mono uppercase tracking-widest text-indigo-200"
+              >VoucherVault Virtual Pass</span
+            >
+            <i data-lucide="nfc" class="w-6 h-6 text-indigo-300"></i>
+          </div>
+
+          <div>
+            <span class="text-xs text-indigo-200/80 block"
+              >Available Test Balance</span
+            >
+            <div
+              class="text-4xl font-extrabold text-white tracking-tight mt-1"
+              x-text="'₹' + (walletBalance || '0.00')"
+            >
+              ₹0.00
+            </div>
+          </div>
+
+          <div
+            class="flex items-center justify-between text-xs text-indigo-200 border-t border-white/10 pt-3 font-mono"
+          >
+            <span
+              x-text="isAuthenticated ? ('HOLDER: ' + username.toUpperCase()) : 'HOLDER: GUEST USER'"
+            ></span>
+            <span>INR • TESTNET</span>
+          </div>
+        </div>
+
+        <!-- Instant Recharge Controls -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 border border-slate-800">
+          <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i>
+            <span>Instant Balance Top-Up</span>
+          </h3>
+          <p class="text-xs text-slate-400 mb-5">
+            Calls <code>POST /api/v1/orders/wallet/</code> to credit test
+            balance into your PostgreSQL wallet row.
+          </p>
+
+          <div class="grid grid-cols-3 gap-2.5 mb-5">
+            <button
+              @click="topupAmount = 500"
+              :class="topupAmount === 500 ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'"
+              class="py-2.5 rounded-xl text-xs font-bold border transition"
+            >
+              + ₹500
+            </button>
+            <button
+              @click="topupAmount = 1000"
+              :class="topupAmount === 1000 ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'"
+              class="py-2.5 rounded-xl text-xs font-bold border transition"
+            >
+              + ₹1,000
+            </button>
+            <button
+              @click="topupAmount = 5000"
+              :class="topupAmount === 5000 ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'"
+              class="py-2.5 rounded-xl text-xs font-bold border transition"
+            >
+              + ₹5,000
+            </button>
+          </div>
+
+          <div class="mb-5">
+            <label
+              class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase"
+              >Custom Top-Up Amount (INR)</label
+            >
+            <input
+              type="number"
+              x-model="topupAmount"
+              min="10"
+              step="100"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white font-bold focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+
+          <button
+            @click="submitTopup()"
+            :disabled="isToppingUp"
+            class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2"
+          >
+            <i data-lucide="zap" class="w-4 h-4" x-show="!isToppingUp"></i>
+            <i
+              data-lucide="loader-2"
+              class="w-4 h-4 animate-spin"
+              x-show="isToppingUp"
+            ></i>
+            <span
+              x-text="isToppingUp ? 'Crediting Wallet...' : 'Credit ₹' + topupAmount + ' Now'"
+            ></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: MY CLAIMED VAULT (/api/v1/orders/my-orders/) -->
+    <!-- ========================================== -->
+    <div
+      x-show="activeTab === 'orders'"
+      x-cloak
+      class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
+    >
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-800"
+      >
+        <div>
+          <span
+            class="px-3 py-1 rounded-full text-xs font-mono bg-indigo-500/10 text-indigo-400 border border-indigo-500/20"
+          >
+            GET /api/v1/orders/my-orders/
+          </span>
+          <h2 class="text-3xl font-extrabold text-white mt-2">
+            My Claimed Vouchers &amp; Orders
+          </h2>
+          <p class="text-slate-400 text-xs mt-1">
+            View all your atomic transactions and re-reveal AES-256 decrypted
+            voucher codes anytime.
+          </p>
+        </div>
+        <button
+          @click="fetchMyOrders()"
+          class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-2 border border-slate-700"
+        >
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Refresh Orders</span>
+        </button>
+      </div>
+
+      <template x-if="!isAuthenticated">
+        <div
+          class="glass-card rounded-3xl p-12 text-center max-w-md mx-auto border border-slate-800"
+        >
+          <i
+            data-lucide="lock"
+            class="w-10 h-10 text-indigo-400 mx-auto mb-3"
+          ></i>
+          <h3 class="text-lg font-bold text-white">Authentication Required</h3>
+          <p class="text-xs text-slate-400 mt-1 mb-5">
+            Please login with your JWT account to inspect your claimed vouchers.
+          </p>
+          <button
+            @click="loginModalOpen = true"
+            class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl"
+          >
+            Login Now
+          </button>
+        </div>
+      </template>
+
+      <template x-if="isAuthenticated && myOrders.length === 0">
+        <div
+          class="glass-card rounded-3xl p-12 text-center max-w-md mx-auto border border-slate-800"
+        >
+          <i
+            data-lucide="ticket"
+            class="w-10 h-10 text-slate-500 mx-auto mb-3"
+          ></i>
+          <h3 class="text-lg font-bold text-white">No Claimed Vouchers Yet</h3>
+          <p class="text-xs text-slate-400 mt-1 mb-5">
+            Head over to the Marketplace and claim your first encrypted deal!
+          </p>
+          <button
+            @click="switchTab('marketplace')"
+            class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl"
+          >
+            Explore Marketplace
+          </button>
+        </div>
+      </template>
+
+      <div
+        x-show="isAuthenticated && myOrders.length > 0"
+        class="grid grid-cols-1 md:grid-cols-2 gap-6"
+      >
+        <template x-for="ord in myOrders" :key="ord.order_id">
+          <div
+            class="glass-card rounded-2xl p-6 border border-slate-800 flex flex-col justify-between"
+          >
+            <div>
+              <div class="flex items-center justify-between text-xs mb-3">
+                <span
+                  class="font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-md border border-indigo-500/20"
+                  x-text="ord.order_id"
+                ></span>
+                <span class="text-slate-400" x-text="ord.created_at"></span>
+              </div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <span
+                    class="text-[11px] uppercase tracking-wider text-slate-400 font-bold"
+                    x-text="ord.brand"
+                  ></span>
+                  <h4
+                    class="text-base font-bold text-white"
+                    x-text="ord.title"
+                  ></h4>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] text-slate-500 block">PAID</span>
+                  <span
+                    class="text-lg font-extrabold text-emerald-400"
+                    x-text="'₹' + ord.amount_paid"
+                  ></span>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between gap-3"
+            >
+              <div
+                class="bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 font-mono text-xs text-indigo-300 truncate flex-grow"
+                x-text="ord.revealed_voucher_code"
+              ></div>
+              <button
+                @click="openOrderReveal(ord)"
+                class="px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 text-xs font-bold transition flex items-center gap-1.5 flex-shrink-0"
+              >
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Matrix Reveal</span>
+              </button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: API & JWT LAB (Health, Refresh & Admin Links) -->
+    <!-- ========================================== -->
+    <div
+      x-show="activeTab === 'diagnostics'"
+      x-cloak
+      class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
+    >
+      <div class="text-center mb-10">
+        <span
+          class="px-3 py-1 rounded-full text-xs font-mono bg-purple-500/10 text-purple-300 border border-purple-500/20"
+        >
+          Interactive DRF URL Explorer
+        </span>
+        <h2 class="text-3xl font-extrabold text-white mt-3">
+          Live API &amp; JWT Security Lab
+        </h2>
+        <p class="text-slate-400 text-sm mt-1">
+          Test every URL in your Django REST Framework project directly from
+          this interactive console.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card 1: Order Health Check (/api/v1/orders/health/) -->
+        <div
+          class="glass-card rounded-3xl p-6 border border-slate-800 flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span
+                class="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md"
+                >GET /api/v1/orders/health/</span
+              >
+              <i data-lucide="heart-pulse" class="w-5 h-5 text-emerald-400"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">
+              JWT Protected Health Check
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">
+              Verifies your Bearer token against
+              <code>OrderHealthCheckView</code> and returns your authenticated
+              Django user ID.
+            </p>
+
+            <div
+              x-show="healthResponse"
+              class="mt-4 p-3.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto"
+            >
+              <pre x-text="JSON.stringify(healthResponse, null, 2)"></pre>
+            </div>
+          </div>
+
+          <button
+            @click="checkHealthEndpoint()"
+            class="mt-6 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center justify-center gap-2"
+          >
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>Ping Health Endpoint</span>
+          </button>
+        </div>
+
+        <!-- Card 2: JWT Token Refresh (/api/v1/auth/refresh/) -->
+        <div
+          class="glass-card rounded-3xl p-6 border border-slate-800 flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span
+                class="text-xs font-mono font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-md"
+                >POST /api/v1/auth/refresh/</span
+              >
+              <i data-lucide="key" class="w-5 h-5 text-amber-400"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">
+              Rotate JWT Access Token
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">
+              Sends your stored <code>refresh</code> token to SimpleJWT to issue
+              a fresh 24-hour <code>access</code> token without re-entering your
+              password.
+            </p>
+
+            <div
+              class="mt-4 p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-400 truncate"
+            >
+              <span class="text-indigo-400">Current Token:</span>
+              <span
+                x-text="token ? (token.substring(0, 36) + '...') : 'Not Logged In'"
+              ></span>
+            </div>
+          </div>
+
+          <button
+            @click="refreshJwtToken()"
+            class="mt-6 w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition flex items-center justify-center gap-2"
+          >
+            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+            <span>Rotate Access Token Now</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Complete Project URL Directory Table -->
+      <div class="mt-8 glass-card rounded-3xl p-6 border border-slate-800">
+        <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+          <i data-lucide="compass" class="w-4 h-4 text-indigo-400"></i>
+          <span
+            >All Registered Project URLs (`core/urls.py`, `vouchers/urls.py`,
+            `orders/urls.py`)</span
+          >
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase">
+                <th class="py-2.5 px-3">Method</th>
+                <th class="py-2.5 px-3">URL Path</th>
+                <th class="py-2.5 px-3">Django View</th>
+                <th class="py-2.5 px-3 text-right">Interactive Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60 font-mono">
+              <tr>
+                <td class="py-3 px-3">
+                  <span
+                    class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400"
+                    >GET</span
+                  >
+                </td>
+                <td class="py-3 px-3 text-white">/</td>
+                <td class="py-3 px-3 text-slate-400">
+                  TemplateView (index.html)
+                </td>
+                <td class="py-3 px-3 text-right">
+                  <button
+                    @click="switchTab('marketplace')"
+                    class="text-indigo-400 hover:underline"
+                  >
+                    Active UI
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3">
+                  <span
+                    class="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400"
+                    >PANEL</span
+                  >
+                </td>
+                <td class="py-3 px-3 text-white">/admin/</td>
+                <td class="py-3 px-3 text-slate-400">django.contrib.admin</td>
+                <td class="py-3 px-3 text-right">
+                  <a
+                    href="/admin/"
+                    target="_blank"
+                    class="text-indigo-400 hover:underline"
+                    >Open Admin ↗</a
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3">
+                  <span
+                    class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400"
+                    >POST</span
+                  >
+                </td>
+                <td class="py-3 px-3 text-white">/api/v1/auth/login/</td>
+                <td class="py-3 px-3 text-slate-400">TokenObtainPairView</td>
+                <td class="py-3 px-3 text-right">
+                  <button
+                    @click="loginModalOpen = true"
+                    class="text-indigo-400 hover:underline"
+                  >
+                    Open Login Modal
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3">
+                  <span
+                    class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400"
+                    >POST</span
+                  >
+                </td>
+                <td class="py-3 px-3 text-white">/api/v1/auth/refresh/</td>
+                <td class="py-3 px-3 text-slate-400">TokenRefreshView</td>
+                <td class="py-3 px-3 text-right">
+                  <button
+                    @click="refreshJwtToken()"
+                    class="text-indigo-400 hover:underline"
+                  >
+                    Trigger Refresh
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3">
+                  <span
+                    class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400"
+                    >GET</span
+                  >
+                </td>
+                <td class="py-3 px-3 text-white">/api/v1/vouchers/</td>
+                <td class="py-3 px-3 text-slate-400">VoucherListAPIView</td>
+                <td class="py-3 px-3 text-right">
+                  <button
+                    @click="switchTab('marketplace'); loadVouchers()"
+                    class="text-indigo-400 hover:underline"
+                  >
+                    Fetch Vouchers
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3">
+                  <span
+                    class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400"
+                    >GET/POST</span
+                  >
+                </td>
+                <td class="py-3 px-3 text-white">/api/v1/orders/wallet/</td>
+                <td class="py-3 px-3 text-slate-400">WalletDetailView</td>
+                <td class="py-3 px-3 text-right">
+                  <button
+                    @click="switchTab('wallet')"
+                    class="text-indigo-400 hover:underline"
+                  >
+                    Open Wallet Studio
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3">
+                  <span
+                    class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400"
+                    >POST</span
+                  >
+                </td>
+                <td class="py-3 px-3 text-white">/api/v1/orders/checkout/</td>
+                <td class="py-3 px-3 text-slate-400">VoucherCheckoutView</td>
+                <td class="py-3 px-3 text-right">
+                  <button
+                    @click="switchTab('marketplace')"
+                    class="text-indigo-400 hover:underline"
+                  >
+                    Claim a Card
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3">
+                  <span
+                    class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400"
+                    >GET</span
+                  >
+                </td>
+                <td class="py-3 px-3 text-white">/api/v1/orders/my-orders/</td>
+                <td class="py-3 px-3 text-slate-400">MyOrdersHistoryView</td>
+                <td class="py-3 px-3 text-right">
+                  <button
+                    @click="switchTab('orders')"
+                    class="text-indigo-400 hover:underline"
+                  >
+                    View Claimed Vault
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3">
+                  <span
+                    class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400"
+                    >GET</span
+                  >
+                </td>
+                <td class="py-3 px-3 text-white">/api/v1/orders/health/</td>
+                <td class="py-3 px-3 text-slate-400">OrderHealthCheckView</td>
+                <td class="py-3 px-3 text-right">
+                  <button
+                    @click="checkHealthEndpoint()"
+                    class="text-indigo-400 hover:underline"
+                  >
+                    Ping Health
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 1: JWT Login Modal -->
+    <div
+      x-show="loginModalOpen"
+      x-cloak
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
+    >
+      <div
+        class="glass-panel rounded-3xl max-w-md w-full p-8 border border-slate-700/80 shadow-2xl relative"
+        @click.away="loginModalOpen = false"
+      >
+        <button
+          @click="loginModalOpen = false"
+          class="absolute top-5 right-5 text-slate-400 hover:text-white"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="text-center mb-6">
+          <div
+            class="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center mx-auto mb-3"
+          >
+            <i data-lucide="shield" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white">Login to VoucherVault</h3>
+          <p class="text-xs text-slate-400 mt-1">
+            Authenticates via <code>POST /api/v1/auth/login/</code>
+          </p>
+        </div>
+
+        <form @submit.prevent="submitLogin()" class="space-y-4">
+          <div>
+            <label
+              class="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider"
+              >Username</label
+            >
+            <input
+              type="text"
+              x-model="loginForm.username"
+              required
+              placeholder="Enter Django username"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label
+              class="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider"
+              >Password</label
+            >
+            <input
+              type="password"
+              x-model="loginForm.password"
+              required
+              placeholder="Enter password"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <div
+            x-show="loginError"
+            class="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-300 text-xs flex items-center gap-2"
+          >
+            <i data-lucide="alert-triangle" class="w-4 h-4 flex-shrink-0"></i>
+            <span x-text="loginError"></span>
+          </div>
+
+          <button
+            type="submit"
+            :disabled="isLoggingIn"
+            class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition-all shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2"
+          >
+            <i data-lucide="log-in" class="w-4 h-4" x-show="!isLoggingIn"></i>
+            <i
+              data-lucide="loader-2"
+              class="w-4 h-4 animate-spin"
+              x-show="isLoggingIn"
+            ></i>
+            <span
+              x-text="isLoggingIn ? 'Verifying Token...' : 'Authenticate'"
+            ></span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal 2: Wallet Recharge / Top-up Modal -->
+    <div
+      x-show="topupModalOpen"
+      x-cloak
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
+    >
+      <div
+        class="glass-panel rounded-3xl max-w-md w-full p-8 border border-slate-700/80 shadow-2xl relative"
+        @click.away="topupModalOpen = false"
+      >
+        <button
+          @click="topupModalOpen = false"
+          class="absolute top-5 right-5 text-slate-400 hover:text-white"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="text-center mb-6">
+          <div
+            class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto mb-3"
+          >
+            <i data-lucide="coins" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white">Recharge Test Wallet</h3>
+          <p class="text-xs text-slate-400 mt-1">
+            Instant fake test balance add karein (<code
+              >POST /api/v1/orders/wallet/</code
+            >)
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <button
+            @click="topupAmount = 500"
+            :class="topupAmount === 500 ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'"
+            class="py-2 rounded-xl text-xs font-semibold border transition"
+          >
+            ₹500
+          </button>
+          <button
+            @click="topupAmount = 1000"
+            :class="topupAmount === 1000 ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'"
+            class="py-2 rounded-xl text-xs font-semibold border transition"
+          >
+            ₹1,000
+          </button>
+          <button
+            @click="topupAmount = 5000"
+            :class="topupAmount === 5000 ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'"
+            class="py-2 rounded-xl text-xs font-semibold border transition"
+          >
+            ₹5,000
+          </button>
+        </div>
+
+        <div class="mb-6">
+          <label
+            class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase"
+            >Amount to Credit</label
+          >
+          <div class="relative">
+            <span
+              class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-400"
+              >₹</span
+            >
+            <input
+              type="number"
+              x-model="topupAmount"
+              min="10"
+              step="50"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+        </div>
+
+        <button
+          @click="submitTopup()"
+          :disabled="isToppingUp"
+          class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition-all shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2"
+        >
+          <i
+            data-lucide="plus-circle"
+            class="w-4 h-4"
+            x-show="!isToppingUp"
+          ></i>
+          <i
+            data-lucide="loader-2"
+            class="w-4 h-4 animate-spin"
+            x-show="isToppingUp"
+          ></i>
+          <span
+            x-text="isToppingUp ? 'Crediting Wallet...' : 'Add ₹' + topupAmount + ' Fake Balance'"
+          ></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal 3: Cyber Matrix Decrypt & Claim Success Modal -->
+    <div
+      x-show="revealModalOpen"
+      x-cloak
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-lg"
+    >
+      <div
+        class="glass-panel rounded-3xl max-w-lg w-full p-8 border border-indigo-500/40 shadow-2xl relative text-center"
+      >
+        <div
+          class="w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-400 flex items-center justify-center mx-auto mb-4"
+        >
+          <i data-lucide="gift" class="w-7 h-7"></i>
+        </div>
+
+        <span
+          class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
+        >
+          Transaction Completed • Order #<span
+            x-text="claimedOrder?.order_id || 'ORD-SUCCESS'"
+          ></span>
+        </span>
+
+        <h3
+          class="text-2xl font-extrabold text-white mt-3"
+          x-text="claimedOrder?.title || 'Voucher Claimed!'"
+        ></h3>
+        <p class="text-slate-400 text-xs mt-1">
+          AES-256 decrypted voucher code ready to redeem:
+        </p>
+
+        <div
+          class="my-6 p-5 rounded-2xl bg-slate-950 border border-indigo-500/50 shadow-inner relative overflow-hidden group"
+        >
+          <div
+            class="text-[10px] uppercase tracking-widest text-indigo-400/80 mb-1 font-mono"
+          >
+            <span x-show="isScrambling" class="text-amber-400 animate-pulse"
+              >>>> DECRYPTING CIPHERTEXT...</span
+            >
+            <span x-show="!isScrambling" class="text-emerald-400"
+              >✓ DECRYPTED PLAIN SECRET KEY</span
+            >
+          </div>
+
+          <div
+            class="font-mono text-2xl sm:text-3xl font-extrabold tracking-widest text-indigo-300 select-all py-2 break-all"
+            x-text="displayVoucherCode"
+          ></div>
+
+          <button
+            @click="copyVoucherCode()"
+            class="mt-3 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-indigo-500/30 text-xs text-indigo-300 font-semibold transition active:scale-95"
+          >
+            <i
+              :data-lucide="hasCopied ? 'check' : 'copy'"
+              class="w-3.5 h-3.5"
+            ></i>
+            <span
+              x-text="hasCopied ? 'Copied to Clipboard!' : 'Copy Code'"
+            ></span>
+          </button>
+        </div>
+
+        <div
+          class="grid grid-cols-2 gap-3 text-left p-3.5 bg-slate-900/60 rounded-xl border border-slate-800 text-xs text-slate-400 mb-6"
+        >
+          <div>
+            <span class="block text-[10px] text-slate-500 uppercase"
+              >Amount Deducted</span
+            >
+            <span
+              class="font-bold text-white"
+              x-text="'₹' + (claimedOrder?.amount_deducted || claimedOrder?.amount_paid || '0')"
+            ></span>
+          </div>
+          <div class="text-right">
+            <span class="block text-[10px] text-slate-500 uppercase"
+              >Wallet Balance</span
+            >
+            <span
+              class="font-bold text-emerald-400"
+              x-text="'₹' + (claimedOrder?.remaining_wallet_balance || walletBalance)"
+            ></span>
+          </div>
+        </div>
+
+        <button
+          @click="revealModalOpen = false"
+          class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+
+    <!-- Application Controller Logic -->
+    <script>
+      function voucherVaultApp() {
+        return {
+          activeTab: "marketplace",
+
+          // Auth state
+          isAuthenticated: false,
+          token: "",
+          refreshToken: "",
+          username: "",
+          loginModalOpen: false,
+          isLoggingIn: false,
+          loginError: "",
+          loginForm: { username: "", password: "" },
+
+          // Wallet state
+          walletBalance: "0.00",
+          topupModalOpen: false,
+          topupAmount: 1000,
+          isToppingUp: false,
+
+          // Vouchers & Orders state
+          vouchers: [],
+          myOrders: [],
+          isLoadingVouchers: false,
+          searchQuery: "",
+          selectedBrand: "ALL",
+          claimingVoucherId: null,
+
+          // Health & Diagnostics state
+          healthResponse: null,
+
+          // Decrypt Modal state
+          revealModalOpen: false,
+          claimedOrder: null,
+          realVoucherCode: "",
+          displayVoucherCode: "••••-••••-••••",
+          isScrambling: false,
+          hasCopied: false,
+
+          toasts: [],
+
+          init() {
+            this.token = localStorage.getItem("vv_token") || "";
+            this.refreshToken = localStorage.getItem("vv_refresh") || "";
+            this.username = localStorage.getItem("vv_username") || "";
+            if (this.token) {
+              this.isAuthenticated = true;
+              this.fetchWallet();
+              this.fetchMyOrders();
+            }
+
+            this.loadVouchers();
+
+            this.$watch("activeTab", () => this.refreshIcons());
+            this.$watch("isAuthenticated", () => this.refreshIcons());
+            this.$watch("vouchers", () => this.refreshIcons());
+            this.$watch("myOrders", () => this.refreshIcons());
+            this.$watch("toasts", () => this.refreshIcons());
+          },
+
+          switchTab(tab) {
+            this.activeTab = tab;
+            if (tab === "wallet" && this.isAuthenticated) this.fetchWallet();
+            if (tab === "orders" && this.isAuthenticated) this.fetchMyOrders();
+            this.refreshIcons();
+          },
+
+          refreshIcons() {
+            this.$nextTick(() => {
+              if (window.lucide) lucide.createIcons();
+              if (window.VanillaTilt) {
+                VanillaTilt.init(document.querySelectorAll(".tilt-card"), {
+                  max: 8,
+                  speed: 400,
+                  glare: true,
+                  "max-glare": 0.15,
+                });
+              }
+            });
+          },
+
+          showToast(message, type = "info") {
+            const id = Date.now();
+            this.toasts.push({ id, message, type });
+            this.refreshIcons();
+            setTimeout(() => {
+              this.toasts = this.toasts.filter((t) => t.id !== id);
+            }, 4000);
+          },
+
+          // 1. POST /api/v1/auth/login/
+          async submitLogin() {
+            this.isLoggingIn = true;
+            this.loginError = "";
+
+            try {
+              const response = await fetch("/api/v1/auth/login/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(this.loginForm),
+              });
+
+              const data = await response.json();
+              if (!response.ok) {
+                throw new Error(
+                  data.detail || data.error || "Invalid credentials",
+                );
+              }
+
+              this.token = data.access;
+              this.refreshToken = data.refresh || "";
+              this.username = this.loginForm.username;
+              this.isAuthenticated = true;
+
+              localStorage.setItem("vv_token", this.token);
+              localStorage.setItem("vv_refresh", this.refreshToken);
+              localStorage.setItem("vv_username", this.username);
+
+              this.loginModalOpen = false;
+              this.loginForm = { username: "", password: "" };
+              this.showToast(`Authenticated as ${this.username}!`, "success");
+
+              await this.fetchWallet();
+              await this.fetchMyOrders();
+            } catch (err) {
+              this.loginError = err.message;
+            } finally {
+              this.isLoggingIn = false;
+              this.refreshIcons();
+            }
+          },
+
+          // 2. POST /api/v1/auth/refresh/
+          async refreshJwtToken() {
+            if (!this.refreshToken) {
+              this.showToast(
+                "Please login first to obtain a refresh token.",
+                "error",
+              );
+              this.loginModalOpen = true;
+              return;
+            }
+            try {
+              const res = await fetch("/api/v1/auth/refresh/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ refresh: this.refreshToken }),
+              });
+              const data = await res.json();
+              if (!res.ok)
+                throw new Error(data.detail || "Token refresh failed");
+
+              this.token = data.access;
+              if (data.refresh) this.refreshToken = data.refresh;
+              localStorage.setItem("vv_token", this.token);
+              localStorage.setItem("vv_refresh", this.refreshToken);
+              this.showToast(
+                "JWT Access Token rotated via /api/v1/auth/refresh/!",
+                "success",
+              );
+            } catch (err) {
+              this.showToast(err.message, "error");
+            }
+          },
+
+          logout() {
+            this.token = "";
+            this.refreshToken = "";
+            this.username = "";
+            this.isAuthenticated = false;
+            this.walletBalance = "0.00";
+            this.myOrders = [];
+            localStorage.removeItem("vv_token");
+            localStorage.removeItem("vv_refresh");
+            localStorage.removeItem("vv_username");
+            this.showToast("Logged out safely.", "info");
+          },
+
+          // 3. GET & POST /api/v1/orders/wallet/
+          async fetchWallet() {
+            if (!this.token) return;
+            try {
+              const res = await fetch("/api/v1/orders/wallet/", {
+                headers: { Authorization: `Bearer ${this.token}` },
+              });
+              if (res.ok) {
+                const data = await res.json();
+                this.walletBalance = data.wallet_balance || "0.00";
+              }
+            } catch (e) {
+              console.error("Wallet fetch error", e);
+            }
+          },
+
+          async submitTopup() {
+            if (!this.token) {
+              this.topupModalOpen = false;
+              this.loginModalOpen = true;
+              return;
+            }
+
+            this.isToppingUp = true;
+            try {
+              const res = await fetch("/api/v1/orders/wallet/", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${this.token}`,
+                },
+                body: JSON.stringify({ amount: this.topupAmount }),
+              });
+
+              const data = await res.json();
+              if (!res.ok) throw new Error(data.error || "Top-up failed");
+
+              this.walletBalance = data.new_balance;
+              this.topupModalOpen = false;
+              this.triggerConfetti();
+              this.showToast(
+                `Credited ₹${this.topupAmount} to your wallet!`,
+                "success",
+              );
+            } catch (err) {
+              this.showToast(err.message, "error");
+            } finally {
+              this.isToppingUp = false;
+            }
+          },
+
+          // 4. GET /api/v1/vouchers/
+          async loadVouchers() {
+            this.isLoadingVouchers = true;
+            try {
+              const res = await fetch("/api/v1/vouchers/");
+              if (res.ok) {
+                const data = await res.json();
+                this.vouchers = Array.isArray(data) ? data : data.results || [];
+              }
+            } catch (e) {
+              console.warn("Vouchers fetch fallback:", e);
+            } finally {
+              this.isLoadingVouchers = false;
+              this.refreshIcons();
+            }
+          },
+
+          // 5. GET /api/v1/orders/my-orders/
+          async fetchMyOrders() {
+            if (!this.token) return;
+            try {
+              const res = await fetch("/api/v1/orders/my-orders/", {
+                headers: { Authorization: `Bearer ${this.token}` },
+              });
+              if (res.ok) {
+                this.myOrders = await res.json();
+              }
+            } catch (e) {
+              console.error("Orders history error", e);
+            }
+          },
+
+          // 6. GET /api/v1/orders/health/
+          async checkHealthEndpoint() {
+            if (!this.token) {
+              this.showToast(
+                "Login first to test JWT protected health check!",
+                "info",
+              );
+              this.loginModalOpen = true;
+              return;
+            }
+            try {
+              const res = await fetch("/api/v1/orders/health/", {
+                headers: { Authorization: `Bearer ${this.token}` },
+              });
+              const data = await res.json();
+              this.healthResponse = data;
+              this.showToast("Health check responded 200 OK!", "success");
+            } catch (err) {
+              this.showToast("Health check failed", "error");
+            }
+          },
+
+          loadSampleVouchers() {
+            this.vouchers = [
+              {
+                id: 101,
+                brand: "Amazon",
+                title: "₹1000 Prime Shopping Voucher",
+                original_price: "1000.00",
+                sale_price: "820.00",
+                status: "AVAILABLE",
+              },
+              {
+                id: 102,
+                brand: "Steam",
+                title: "$20 Global Wallet Card",
+                original_price: "1650.00",
+                sale_price: "1399.00",
+                status: "AVAILABLE",
+              },
+              {
+                id: 103,
+                brand: "Netflix",
+                title: "Premium UHD 3-Month Pass",
+                original_price: "1949.00",
+                sale_price: "1499.00",
+                status: "AVAILABLE",
+              },
+              {
+                id: 104,
+                brand: "Spotify",
+                title: "6-Month Individual Premium Code",
+                original_price: "719.00",
+                sale_price: "499.00",
+                status: "AVAILABLE",
+              },
+              {
+                id: 105,
+                brand: "Swiggy",
+                title: "₹500 Gourmet Food Card",
+                original_price: "500.00",
+                sale_price: "380.00",
+                status: "AVAILABLE",
+              },
+              {
+                id: 106,
+                brand: "Apple",
+                title: "₹2000 App Store & iTunes Voucher",
+                original_price: "2000.00",
+                sale_price: "1750.00",
+                status: "AVAILABLE",
+              },
+            ];
+            this.showToast("Loaded sample preview vouchers!", "info");
+            this.refreshIcons();
+          },
+
+          get uniqueBrands() {
+            const brands = this.vouchers.map((v) => v.brand).filter(Boolean);
+            return [...new Set(brands)];
+          },
+
+          get filteredVouchers() {
+            return this.vouchers.filter((v) => {
+              const matchesSearch =
+                !this.searchQuery ||
+                (v.title &&
+                  v.title
+                    .toLowerCase()
+                    .includes(this.searchQuery.toLowerCase())) ||
+                (v.brand &&
+                  v.brand
+                    .toLowerCase()
+                    .includes(this.searchQuery.toLowerCase()));
+              const matchesBrand =
+                this.selectedBrand === "ALL" || v.brand === this.selectedBrand;
+              return matchesSearch && matchesBrand;
+            });
+          },
+
+          getDiscountBadge(voucher) {
+            const orig = parseFloat(voucher.original_price);
+            const sale = parseFloat(voucher.sale_price);
+            if (!orig || !sale || orig <= sale) return "DISCOUNT";
+            const pct = Math.round(((orig - sale) / orig) * 100);
+            return `${pct}% OFF`;
+          },
+
+          // 7. POST /api/v1/orders/checkout/
+          async claimVoucher(voucher) {
+            if (!this.isAuthenticated) {
+              this.showToast("Please login to claim this voucher!", "info");
+              this.loginModalOpen = true;
+              return;
+            }
+
+            if (
+              parseFloat(this.walletBalance) < parseFloat(voucher.sale_price)
+            ) {
+              this.showToast(
+                "Insufficient wallet balance. Please top up your wallet!",
+                "error",
+              );
+              this.topupModalOpen = true;
+              return;
+            }
+
+            this.claimingVoucherId = voucher.id;
+
+            try {
+              const idempotencyKey =
+                "IDEM-" +
+                Math.random().toString(36).substring(2, 12) +
+                "-" +
+                Date.now();
+
+              const res = await fetch("/api/v1/orders/checkout/", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${this.token}`,
+                  "X-Idempotency-Key": idempotencyKey,
+                },
+                body: JSON.stringify({
+                  voucher_id: voucher.id,
+                  idempotency_key: idempotencyKey,
+                }),
+              });
+
+              const data = await res.json();
+              if (!res.ok) {
+                throw new Error(data.error || "Failed to claim voucher");
+              }
+
+              this.claimedOrder = data;
+              this.realVoucherCode =
+                data.revealed_voucher_code || "VAULT-SEC-PASS";
+              this.walletBalance =
+                data.remaining_wallet_balance || this.walletBalance;
+              voucher.status = "CLAIMED";
+
+              this.triggerConfetti();
+              this.revealModalOpen = true;
+              this.hasCopied = false;
+              this.startMatrixScramble(this.realVoucherCode);
+
+              await this.fetchMyOrders();
+              this.showToast("Voucher claimed atomically!", "success");
+            } catch (err) {
+              this.showToast(err.message, "error");
+            } finally {
+              this.claimingVoucherId = null;
+              this.refreshIcons();
+            }
+          },
+
+          openOrderReveal(ord) {
+            this.claimedOrder = ord;
+            this.realVoucherCode = ord.revealed_voucher_code;
+            this.revealModalOpen = true;
+            this.hasCopied = false;
+            this.startMatrixScramble(this.realVoucherCode);
+          },
+
+          triggerConfetti() {
+            if (window.confetti) {
+              confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+            }
+          },
+
+          startMatrixScramble(finalCode) {
+            this.isScrambling = true;
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789!#$@%&*";
+            let iterations = 0;
+            const maxIterations = 18;
+
+            const interval = setInterval(() => {
+              this.displayVoucherCode = finalCode
+                .split("")
+                .map((char, index) => {
+                  if (char === "-" || char === " ") return char;
+                  if (index < (iterations / maxIterations) * finalCode.length) {
+                    return finalCode[index];
+                  }
+                  return chars[Math.floor(Math.random() * chars.length)];
+                })
+                .join("");
+
+              iterations++;
+              if (iterations > maxIterations) {
+                clearInterval(interval);
+                this.displayVoucherCode = finalCode;
+                this.isScrambling = false;
+              }
+            }, 45);
+          },
+
+          copyVoucherCode() {
+            if (!this.realVoucherCode) return;
+            navigator.clipboard.writeText(this.realVoucherCode).then(() => {
+              this.hasCopied = true;
+              this.showToast("Voucher code copied to clipboard!", "success");
+              setTimeout(() => {
+                this.hasCopied = false;
+              }, 3000);
+            });
+          },
+        };
+      }
+    </script>
+  </body>
 </html>
