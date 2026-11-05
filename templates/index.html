@@ -19,7 +19,6 @@ urlpatterns = [
     <h2>this is simple document on here!</h2>
 </body>
 </html> -->
-
 <!doctype html>
 <html lang="en" class="scroll-smooth">
   <head>
@@ -134,10 +133,10 @@ urlpatterns = [
         <div
           class="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border text-sm transition-all duration-300 transform"
           :class="{
-                    'bg-slate-900/95 border-emerald-500/40 text-emerald-300': t.type === 'success',
-                    'bg-slate-900/95 border-rose-500/40 text-rose-300': t.type === 'error',
-                    'bg-slate-900/95 border-indigo-500/40 text-indigo-300': t.type === 'info'
-                 }"
+            'bg-slate-900/95 border-emerald-500/40 text-emerald-300': t.type === 'success',
+            'bg-slate-900/95 border-rose-500/40 text-rose-300': t.type === 'error',
+            'bg-slate-900/95 border-indigo-500/40 text-indigo-300': t.type === 'info'
+          }"
         >
           <i
             :data-lucide="t.type === 'success' ? 'check-circle-2' : (t.type === 'error' ? 'alert-circle' : 'info')"
@@ -179,7 +178,7 @@ urlpatterns = [
           </div>
         </div>
 
-        <!-- Center Interactive URL / View Switcher Tabs -->
+        <!-- Center Tabs -->
         <div
           class="hidden md:flex items-center space-x-1 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800"
         >
@@ -322,7 +321,7 @@ urlpatterns = [
     </nav>
 
     <!-- ========================================== -->
-    <!-- TAB 1: MARKETPLACE (/api/v1/vouchers/ & /api/v1/orders/checkout/) -->
+    <!-- TAB 1: MARKETPLACE -->
     <!-- ========================================== -->
     <div x-show="activeTab === 'marketplace'" x-cloak>
       <header
@@ -394,7 +393,7 @@ urlpatterns = [
             </h2>
             <p class="text-xs text-slate-400 mt-1">
               Select any voucher to checkout atomically with database
-              concurrency locking.
+              concurrency locking and rate protection.
             </p>
           </div>
 
@@ -442,7 +441,7 @@ urlpatterns = [
           </div>
           <h3 class="text-lg font-bold text-white">No Vouchers In Database</h3>
           <p class="text-sm text-slate-400 mt-1">
-            Django admin (`/admin/`) me jakar vouchers add karein ya preview
+            Django admin (`/admin/`) me jakar vouchers add karein ya preview demo
             cards load karein.
           </p>
           <div class="flex items-center justify-center gap-3 mt-5">
@@ -547,8 +546,8 @@ urlpatterns = [
                 :disabled="claimingVoucherId === voucher.id || voucher.status === 'CLAIMED'"
                 class="mt-6 w-full py-3 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2"
                 :class="voucher.status === 'CLAIMED' 
-                                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700' 
-                                    : 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-lg shadow-indigo-600/25 active:scale-95'"
+                        ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700' 
+                        : 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-lg shadow-indigo-600/25 active:scale-95'"
               >
                 <template x-if="claimingVoucherId === voucher.id">
                   <div class="flex items-center gap-2">
@@ -576,7 +575,7 @@ urlpatterns = [
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 2: WALLET STUDIO (/api/v1/orders/wallet/) -->
+    <!-- TAB 2: WALLET STUDIO -->
     <!-- ========================================== -->
     <div
       x-show="activeTab === 'wallet'"
@@ -598,7 +597,7 @@ urlpatterns = [
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-        <!-- 3D Virtual Debit/Vault Card -->
+        <!-- 3D Virtual Card -->
         <div
           class="tilt-card rounded-3xl p-8 bg-gradient-to-br from-indigo-600 via-indigo-900 to-slate-950 border border-indigo-400/30 shadow-2xl relative overflow-hidden h-64 flex flex-col justify-between"
         >
@@ -642,8 +641,8 @@ urlpatterns = [
             <span>Instant Balance Top-Up</span>
           </h3>
           <p class="text-xs text-slate-400 mb-5">
-            Calls <code>POST /api/v1/orders/wallet/</code> to credit test
-            balance into your PostgreSQL wallet row.
+            Calls <code>POST /api/v1/orders/wallet/</code> to credit test balance
+            into your PostgreSQL wallet row.
           </p>
 
           <div class="grid grid-cols-3 gap-2.5 mb-5">
@@ -704,7 +703,7 @@ urlpatterns = [
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 3: MY CLAIMED VAULT (/api/v1/orders/my-orders/) -->
+    <!-- TAB 3: MY CLAIMED VAULT -->
     <!-- ========================================== -->
     <div
       x-show="activeTab === 'orders'"
@@ -837,7 +836,7 @@ urlpatterns = [
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 4: API & JWT LAB (Health, Refresh & Admin Links) -->
+    <!-- TAB 4: API & JWT LAB -->
     <!-- ========================================== -->
     <div
       x-show="activeTab === 'diagnostics'"
@@ -860,7 +859,7 @@ urlpatterns = [
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Card 1: Order Health Check (/api/v1/orders/health/) -->
+        <!-- Card 1: Health Check -->
         <div
           class="glass-card rounded-3xl p-6 border border-slate-800 flex flex-col justify-between"
         >
@@ -898,7 +897,7 @@ urlpatterns = [
           </button>
         </div>
 
-        <!-- Card 2: JWT Token Refresh (/api/v1/auth/refresh/) -->
+        <!-- Card 2: Token Refresh -->
         <div
           class="glass-card rounded-3xl p-6 border border-slate-800 flex flex-col justify-between"
         >
@@ -939,14 +938,11 @@ urlpatterns = [
         </div>
       </div>
 
-      <!-- Complete Project URL Directory Table -->
+      <!-- URL Directory Table -->
       <div class="mt-8 glass-card rounded-3xl p-6 border border-slate-800">
         <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
           <i data-lucide="compass" class="w-4 h-4 text-indigo-400"></i>
-          <span
-            >All Registered Project URLs (`core/urls.py`, `vouchers/urls.py`,
-            `orders/urls.py`)</span
-          >
+          <span>All Registered Project URLs</span>
         </h3>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -1349,7 +1345,7 @@ urlpatterns = [
             class="text-[10px] uppercase tracking-widest text-indigo-400/80 mb-1 font-mono"
           >
             <span x-show="isScrambling" class="text-amber-400 animate-pulse"
-              >>>> DECRYPTING CIPHERTEXT...</span
+              >&gt;&gt;&gt; DECRYPTING CIPHERTEXT...</span
             >
             <span x-show="!isScrambling" class="text-emerald-400"
               >✓ DECRYPTED PLAIN SECRET KEY</span
@@ -1407,6 +1403,64 @@ urlpatterns = [
       </div>
     </div>
 
+    <!-- ========================================== -->
+    <!-- Modal 4: Rate Limit & Throttling Warning Modal -->
+    <!-- ========================================== -->
+    <div
+      x-show="throttleModalOpen"
+      x-cloak
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md"
+    >
+      <div
+        class="glass-panel rounded-3xl max-w-md w-full p-8 border border-rose-500/40 shadow-2xl shadow-rose-950/50 relative text-center"
+        @click.away="closeThrottleModal()"
+      >
+        <div
+          class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto mb-4"
+        >
+          <i data-lucide="shield-alert" class="w-7 h-7"></i>
+        </div>
+
+        <span
+          class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/10 text-rose-400 border border-rose-500/30 font-mono"
+        >
+          HTTP 429 • Rate Limit Protection
+        </span>
+
+        <h3 class="text-2xl font-extrabold text-white mt-3">
+          Too Many Requests!
+        </h3>
+        <p class="text-slate-400 text-xs mt-2 leading-relaxed">
+          Aapne 1 minute me limit se zyada baar click kar diya hai. Bot abuse aur
+          server protection ke chalte checkout temporarly pause kar diya gaya
+          hai.
+        </p>
+
+        <!-- Live Countdown Box -->
+        <div
+          class="my-5 p-4 rounded-2xl bg-slate-950 border border-slate-800 font-mono"
+        >
+          <span
+            class="text-[11px] text-slate-400 uppercase tracking-wider block mb-1"
+          >
+            Dobara try kar sakte hain:
+          </span>
+          <div
+            class="text-3xl font-extrabold transition-colors"
+            :class="throttleSeconds > 0 ? 'text-amber-400' : 'text-emerald-400'"
+            x-text="throttleSeconds > 0 ? (throttleSeconds + 's') : 'Cooldown Complete! Try Now'"
+          ></div>
+        </div>
+
+        <button
+          @click="closeThrottleModal()"
+          class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition border border-slate-700/80 active:scale-95"
+        >
+          Theek Hai, Samjh Gaya
+        </button>
+      </div>
+    </div>
+
     <!-- Application Controller Logic -->
     <script>
       function voucherVaultApp() {
@@ -1448,6 +1502,11 @@ urlpatterns = [
           isScrambling: false,
           hasCopied: false,
 
+          // Rate Limit & Throttle state
+          throttleModalOpen: false,
+          throttleSeconds: 20,
+          throttleInterval: null,
+
           toasts: [],
 
           init() {
@@ -1467,6 +1526,7 @@ urlpatterns = [
             this.$watch("vouchers", () => this.refreshIcons());
             this.$watch("myOrders", () => this.refreshIcons());
             this.$watch("toasts", () => this.refreshIcons());
+            this.$watch("throttleModalOpen", () => this.refreshIcons());
           },
 
           switchTab(tab) {
@@ -1778,7 +1838,7 @@ urlpatterns = [
             return `${pct}% OFF`;
           },
 
-          // 7. POST /api/v1/orders/checkout/
+          // 7. POST /api/v1/orders/checkout/ (With Rate Limit & Idempotency)
           async claimVoucher(voucher) {
             if (!this.isAuthenticated) {
               this.showToast("Please login to claim this voucher!", "info");
@@ -1820,8 +1880,31 @@ urlpatterns = [
               });
 
               const data = await res.json();
+
+              // Handle HTTP 429 Too Many Requests (API Throttling Trigger)
+              if (res.status === 429) {
+                const retryAfter = res.headers.get("Retry-After");
+                let waitTime = retryAfter
+                  ? parseInt(retryAfter, 10)
+                  : data.wait_seconds || null;
+
+                if (!waitTime && data.detail) {
+                  const match = data.detail.match(/\d+/);
+                  if (match) waitTime = parseInt(match[0], 10);
+                }
+
+                this.showThrottleModal(waitTime || 20);
+                this.showToast(
+                  "Rate limit exceeded! Please wait for cooldown.",
+                  "error",
+                );
+                return;
+              }
+
               if (!res.ok) {
-                throw new Error(data.error || "Failed to claim voucher");
+                throw new Error(
+                  data.error || data.detail || "Failed to claim voucher",
+                );
               }
 
               this.claimedOrder = data;
@@ -1843,6 +1926,32 @@ urlpatterns = [
             } finally {
               this.claimingVoucherId = null;
               this.refreshIcons();
+            }
+          },
+
+          // Rate Limit Modal Controllers
+          showThrottleModal(seconds = 20) {
+            this.throttleSeconds = seconds;
+            this.throttleModalOpen = true;
+            this.refreshIcons();
+
+            if (this.throttleInterval) clearInterval(this.throttleInterval);
+
+            this.throttleInterval = setInterval(() => {
+              if (this.throttleSeconds > 0) {
+                this.throttleSeconds--;
+              } else {
+                clearInterval(this.throttleInterval);
+                this.throttleInterval = null;
+              }
+            }, 1000);
+          },
+
+          closeThrottleModal() {
+            this.throttleModalOpen = false;
+            if (this.throttleInterval) {
+              clearInterval(this.throttleInterval);
+              this.throttleInterval = null;
             }
           },
 

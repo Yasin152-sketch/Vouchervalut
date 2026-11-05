@@ -378,6 +378,36 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Django REST Framework Settings
+# REST_FRAMEWORK = {
+#     "DEFAULT_RENDERER_CLASSES": [
+#         "rest_framework.renderers.JSONRenderer",
+#         "rest_framework.renderers.BrowsableAPIRenderer",
+#     ],
+#     "DEFAULT_PARSER_CLASSES": [
+#         "rest_framework.parsers.JSONParser",
+#     ],
+#     "DEFAULT_AUTHENTICATION_CLASSES": (
+#         "rest_framework_simplejwt.authentication.JWTAuthentication",
+#         "rest_framework.authentication.SessionAuthentication",
+#     ),
+#     "DEFAULT_PERMISSION_CLASSES": [
+#         "rest_framework.permissions.IsAuthenticated",
+#     ],
+
+#     # --- YAHAN SE ADD KAREIN (Rate Limiting Configuration) ---
+#     'DEFAULT_THROTTLE_CLASSES': [
+#         'rest_framework.throttling.AnonRateThrottle',
+#         'rest_framework.throttling.UserRateThrottle',
+#     ],
+#     'DEFAULT_THROTTLE_RATES': {
+#         'anon': '20/minute',       # Bina login wale users ke liye (IP based)
+#         'user': '100/minute',      # Normal logged-in users ke liye general limit
+#         'checkout': '3/minute',    # Voucher checkout ke liye (1 minute me max 3 orders)
+#         'login': '5/minute',       # Brute force login attacks rokne ke liye
+#     }
+    
+# }
+
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
@@ -388,12 +418,27 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.AllowAny",  # Default open, protected views me alag se lock lagayenge
+        "rest_framework.permissions.IsAuthenticated",
     ],
-}
 
+    # Rate Limiting Configuration
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "20/minute",        # Bina login wale users ke liye (IP based)
+        "user": "100/minute",       # Normal logged-in users ke liye general limit
+        "checkout": "3/minute",     # Voucher checkout ke liye (1 minute me max 3 orders)
+        "login": "5/minute",        # Brute force login attacks rokne ke liye
+    },
+
+    # Custom Exception Handler (429 Rate Limit Custom JSON Response ke liye)
+    "EXCEPTION_HANDLER": "core.exceptions.custom_exception_handler",
+}
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(days=1),  # 15 minute me token expire hoga

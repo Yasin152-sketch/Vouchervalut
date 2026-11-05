@@ -371,6 +371,7 @@ from rest_framework.permissions import IsAuthenticated
 from vouchers.models import Voucher
 from vouchers.crypto_utils import decrypt_voucher_code
 from .models import Order, IdempotencyLog, Wallet
+from .throttles import CheckoutRateThrottle
 
 
 def safe_decrypt_code(raw_code: str) -> str:
@@ -487,6 +488,13 @@ class VoucherCheckoutView(APIView):
     """
 
     permission_classes = [IsAuthenticated]
+
+    # Yeh line add karein:
+    throttle_classes = [CheckoutRateThrottle]
+
+    def post(self, request):
+        # Aapka existing checkout logic yahan rahega...
+        pass
 
     def post(self, request):
         voucher_id = request.data.get("voucher_id")
