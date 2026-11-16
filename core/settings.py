@@ -447,3 +447,15 @@ SIMPLE_JWT = {
     "BLACKLIST_AFTER_ROTATION": True,
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
+
+
+# ==========================================
+# GMAIL SMTP CONFIGURATION (LIFETIME FREE)
+# ==========================================
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'sbshabbir8090@gmail.com'          # Aapka actual Gmail address
+EMAIL_HOST_PASSWORD = 'yltpdmuoetpdzbkf'           # Wahi 16-character wala App Password
+DEFAULT_FROM_EMAIL = f'VoucherVault Security <{EMAIL_HOST_USER}>'
