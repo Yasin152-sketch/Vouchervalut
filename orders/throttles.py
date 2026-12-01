@@ -1,10 +1,10 @@
 from rest_framework.throttling import UserRateThrottle, AnonRateThrottle
 
-# Checkout ke liye: User ID ke hisab se rate limit
+# For checkout: Rate limits for users based on UserID!
 class CheckoutRateThrottle(UserRateThrottle):
     scope = 'checkout'
 
-# Login ke liye: IP address ke hisab se rate limit
+# For login: Rate limit based on IP address
 class LoginRateThrottle(AnonRateThrottle):
     scope = 'login'
 

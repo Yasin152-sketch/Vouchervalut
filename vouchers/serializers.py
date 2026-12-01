@@ -3,7 +3,7 @@ from .models import Voucher
 
 
 class VoucherSerializer(serializers.ModelSerializer):
-    # Buyer ko GET request me nahi dikhega, par POST (create) karte waqt accept karega
+    # The buyer won't see it in a GET request, but it will be accepted during a POST (create) operation.
     encrypted_code = serializers.CharField(write_only=True, required=False)
 
     class Meta:

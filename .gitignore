@@ -1,4 +1,4 @@
-# Virtual Environments (Aapke teeno folders)
+# Virtual Environments (your three folders)
 .venv/
 myenv/
 venv/
@@ -10,12 +10,12 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Environment secrets & sensitive data
+# Environmental secrets & sensitive data
 .env
 *.env
 college.sql
 
-# Local database (agar kabhi sqlite use ho)
+# Local database (if SQLite is used)
 *.sqlite3
 db.sqlite3
 

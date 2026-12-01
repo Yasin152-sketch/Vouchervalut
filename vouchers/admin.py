@@ -1,22 +1,3 @@
-# from django.contrib import admin
-# from .models import Voucher
-
-
-# @admin.register(Voucher)
-# class VoucherAdmin(admin.ModelAdmin):
-#     list_display = (
-#         "brand",
-#         "title",
-#         "sale_price",
-#         "status",
-#         "claimed_by",
-#         "created_at",
-#     )
-#     list_filter = ("status", "brand")
-#     search_fields = ("brand", "title")
-
-
-# # Register your models here.
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 from unfold.decorators import display
@@ -39,7 +20,7 @@ class VoucherAdmin(ModelAdmin):
     readonly_fields = ("claimed_at", "created_at")
     list_per_page = 20
 
-    # Status ke liye colorful animated badge
+    # Colorful animated badges for status
     @display(
         description="Status",
         ordering="status",
