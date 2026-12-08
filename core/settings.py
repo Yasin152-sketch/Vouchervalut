@@ -264,3 +264,9 @@ ANYMAIL = {
 
 EMAIL_HOST_USER = os.environ.get("DEFAULT_FROM_EMAIL", "sbshabbir8090@gmail.com")
 DEFAULT_FROM_EMAIL = f"VoucherVault Security <{EMAIL_HOST_USER}>"
+
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.vercel.app",
+    "https://aapka-actual-subdomain.vercel.app",
+]

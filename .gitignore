@@ -10,7 +10,6 @@ myenv/
 venv/
 __pycache__/
 *.pyc
-staticfiles/
 
 # Python compiled bytecode
 __pycache__/
