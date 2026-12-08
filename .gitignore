@@ -5,6 +5,13 @@ venv/
 ENV/
 env/
 
+.env
+myenv/
+venv/
+__pycache__/
+*.pyc
+staticfiles/
+
 # Python compiled bytecode
 __pycache__/
 *.py[cod]
