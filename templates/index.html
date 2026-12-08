@@ -169,13 +169,11 @@
       class="fixed inset-0 pointer-events-none z-0 overflow-hidden"
       aria-hidden="true"
     >
-      <!-- Layer 1: Deep Hairline Grid (Slow Parallax) -->
       <div
         data-parallax-speed="-0.08"
         class="parallax-layer absolute -inset-y-48 inset-x-0 bg-grid-pattern"
       ></div>
 
-      <!-- Layer 2: Subtle Architectural SVG Blueprint Watermark (Medium Parallax) -->
       <div
         data-parallax-speed="-0.16"
         class="parallax-layer absolute -top-24 left-1/2 -translate-x-1/2 w-[1200px] h-[1400px] opacity-[0.035]"
@@ -270,13 +268,14 @@
       <template x-for="t in toasts" :key="t.id">
         <div
           class="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border text-xs font-medium designer-card"
-          :class="t.type === 'error' ? 'border-white/20 text-zinc-100' : 'border-white/10 text-zinc-100'"
+          :class="t.type === 'error' ? 'border-rose-500/40 text-zinc-100' : 'border-white/10 text-zinc-100'"
         >
           <span
             class="w-1.5 h-1.5 rounded-sm flex-shrink-0"
             :class="{
-              'bg-vault-accent': t.type === 'success' || t.type === 'info',
-              'bg-zinc-400': t.type === 'error'
+              'bg-emerald-400': t.type === 'success',
+              'bg-vault-accent': t.type === 'info',
+              'bg-rose-400': t.type === 'error'
             }"
           ></span>
           <span x-text="t.message"></span>
@@ -355,20 +354,40 @@
         <div class="flex items-center gap-2.5">
           <template x-if="isAuthenticated">
             <div class="flex items-center gap-2.5">
-              <button
-                @click="topupModalOpen = true"
-                class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 border border-white/[0.08] transition-colors duration-150 text-xs"
-              >
-                <span class="text-zinc-400">Balance</span>
-                <span
-                  class="font-mono font-semibold text-zinc-100 tabular-nums"
-                  x-text="'₹' + (walletBalance || '0.00')"
-                  >₹0.00</span
+              <!-- Admin Balance Control Button -->
+              <template x-if="isAdmin">
+                <button
+                  @click="openAdminTopupModal()"
+                  class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 border border-white/[0.08] transition-colors duration-150 text-xs"
                 >
-                <span class="text-zinc-400 pl-1.5 border-l border-white/10"
-                  >+ Add</span
+                  <span class="text-zinc-400">Balance</span>
+                  <span
+                    class="font-mono font-semibold text-zinc-100 tabular-nums"
+                    x-text="'₹' + (walletBalance || '0.00')"
+                    >₹0.00</span
+                  >
+                  <span
+                    class="text-emerald-400 pl-1.5 border-l border-white/10 font-medium"
+                    >+ Admin</span
+                  >
+                </button>
+              </template>
+
+              <!-- Standard User Read-Only Balance Pill -->
+              <template x-if="!isAdmin">
+                <button
+                  @click="switchTab('wallet')"
+                  title="Balance is managed by Admin"
+                  class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 border border-white/[0.08] transition-colors duration-150 text-xs"
                 >
-              </button>
+                  <span class="text-zinc-400">Balance</span>
+                  <span
+                    class="font-mono font-semibold text-zinc-100 tabular-nums"
+                    x-text="'₹' + (walletBalance || '0.00')"
+                    >₹0.00</span
+                  >
+                </button>
+              </template>
 
               <div
                 class="flex items-center gap-2 pl-2 border-l border-white/[0.08]"
@@ -378,6 +397,12 @@
                   x-text="'@' + username"
                   >@user</span
                 >
+                <span
+                  x-show="isAdmin"
+                  class="hidden sm:inline-block text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                >
+                  Admin
+                </span>
                 <button
                   @click="logout()"
                   title="Sign out"
@@ -441,10 +466,8 @@
     <!-- TAB 1: MARKETPLACE / EXCHANGE              -->
     <!-- ========================================== -->
     <div x-show="activeTab === 'marketplace'" x-cloak class="relative z-10">
-      <!-- Asymmetric Hero Section with Parallax Background Image Card -->
       <header class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <!-- Left Column: Copy & Search -->
           <div class="lg:col-span-7 space-y-5">
             <div
               class="scroll-reveal inline-flex items-center gap-2 text-xs font-mono text-zinc-400 bg-vault-900 border border-white/[0.07] px-2.5 py-1 rounded"
@@ -475,7 +498,6 @@
               single-claim voucher settlement.
             </p>
 
-            <!-- Search & Filter Bar -->
             <div
               class="scroll-reveal pt-2 flex flex-col sm:flex-row gap-2.5 max-w-lg"
               style="--reveal-delay: 240ms"
@@ -505,13 +527,11 @@
             </div>
           </div>
 
-          <!-- Right Column: Cryptographic Telemetry Widget with Subtle Parallax Image -->
           <div
             class="lg:col-span-5 scroll-reveal"
             style="--reveal-delay: 200ms"
           >
             <div class="designer-card rounded-xl overflow-hidden relative">
-              <!-- Subtle Architectural Parallax Banner Image -->
               <div
                 class="relative h-28 overflow-hidden border-b border-white/[0.07] bg-vault-950"
               >
@@ -556,8 +576,8 @@
                   <div
                     class="flex items-center justify-between bg-vault-950 px-3 py-2 rounded-lg border border-white/[0.05]"
                   >
-                    <span class="text-zinc-500">Isolation Level</span>
-                    <span class="text-zinc-100">select_for_update</span>
+                    <span class="text-zinc-500">Balance Control</span>
+                    <span class="text-zinc-100">Admin-Only RBAC</span>
                   </div>
                   <div
                     class="flex items-center justify-between bg-vault-950 px-3 py-2 rounded-lg border border-white/[0.05]"
@@ -569,7 +589,7 @@
                         :class="isAuthenticated ? 'bg-vault-accent' : 'bg-zinc-500'"
                       ></span>
                       <span
-                        x-text="isAuthenticated ? 'Authenticated' : 'Guest Mode'"
+                        x-text="isAuthenticated ? (isAdmin ? 'Admin Session' : 'Authenticated') : 'Guest Mode'"
                       ></span>
                     </span>
                   </div>
@@ -631,7 +651,7 @@
           </div>
         </div>
 
-        <!-- Static Architectural Skeleton State -->
+        <!-- Skeleton State -->
         <div
           x-show="isLoadingVouchers"
           class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
@@ -685,7 +705,7 @@
           </div>
         </div>
 
-        <!-- Voucher Cards Grid (Staggered Scroll Reveal) -->
+        <!-- Voucher Cards Grid -->
         <div
           x-show="!isLoadingVouchers && filteredVouchers.length > 0"
           class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
@@ -699,7 +719,6 @@
               :style="'--reveal-delay: ' + ((idx % 3) * 85) + 'ms'"
             >
               <div>
-                <!-- Card Header -->
                 <div class="flex items-center justify-between mb-2.5 font-mono">
                   <span
                     class="text-xs font-semibold uppercase tracking-wider text-zinc-100"
@@ -711,13 +730,11 @@
                   ></span>
                 </div>
 
-                <!-- Card Title -->
                 <h3
                   class="text-base font-semibold text-zinc-100 line-clamp-2 min-h-[2.75rem] leading-snug"
                   x-text="voucher.title"
                 ></h3>
 
-                <!-- Perforated Tear-Line with Crisp Diamond Cutouts -->
                 <div
                   class="relative my-4 border-t border-dashed border-white/10"
                 >
@@ -725,7 +742,6 @@
                   <div class="ticket-notch-right"></div>
                 </div>
 
-                <!-- Price Breakdown -->
                 <div
                   class="flex items-baseline justify-between font-mono tabular-nums"
                 >
@@ -751,7 +767,6 @@
                   </div>
                 </div>
 
-                <!-- Security Status -->
                 <div
                   class="mt-3.5 flex items-center justify-between text-[11px] text-zinc-400 bg-vault-950 px-2.5 py-1.5 rounded-lg border border-white/[0.05] font-mono"
                 >
@@ -772,13 +787,12 @@
                 </div>
               </div>
 
-              <!-- Updated QR Claim Button -->
               <button
                 @click="initiateQrCheckout(voucher)"
                 :disabled="claimingVoucherId === voucher.id || voucher.status === 'CLAIMED'"
                 class="mt-4 w-full py-2.5 px-4 rounded-lg font-medium text-xs transition-colors duration-150 flex items-center justify-center gap-2"
-                :class="voucher.status === 'CLAIMED' 
-                        ? 'bg-vault-950 text-zinc-500 cursor-not-allowed border border-white/[0.05]' 
+                :class="voucher.status === 'CLAIMED'
+                        ? 'bg-vault-950 text-zinc-500 cursor-not-allowed border border-white/[0.05]'
                         : 'bg-vault-accent hover:bg-vault-accentHover text-white'"
               >
                 <template x-if="claimingVoucherId === voucher.id">
@@ -802,9 +816,7 @@
         </div>
       </main>
 
-      <!-- ========================================================= -->
-      <!-- BELOW-THE-FOLD: CRYPTOGRAPHIC ARCHITECTURE & PARALLAX     -->
-      <!-- ========================================================= -->
+      <!-- BELOW-THE-FOLD: CRYPTOGRAPHIC ARCHITECTURE -->
       <section
         class="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-white/[0.07]"
       >
@@ -826,7 +838,6 @@
           </p>
         </div>
 
-        <!-- Parallax Visual Showcase Banner -->
         <div
           class="scroll-reveal designer-card rounded-xl overflow-hidden mb-8 relative h-56 sm:h-64"
         >
@@ -871,7 +882,6 @@
           </div>
         </div>
 
-        <!-- 3-Column Architectural Bento Grid -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div
             class="scroll-reveal designer-card rounded-xl p-5 flex flex-col justify-between"
@@ -978,13 +988,14 @@
     >
       <div class="scroll-reveal mb-6 pb-4 border-b border-white/[0.07]">
         <span class="text-xs font-mono text-zinc-500">
-          GET &amp; POST /api/v1/orders/wallet/
+          GET /api/v1/orders/wallet/ (Admin-Controlled Balance)
         </span>
         <h2 class="text-2xl font-bold text-zinc-100 tracking-tight mt-1">
           Wallet Studio
         </h2>
         <p class="text-zinc-400 text-xs mt-1">
-          Manage virtual test currency for instant voucher checkouts.
+          View your current wallet balance. Balance edits and upgrades are
+          strictly controlled by administrators.
         </p>
       </div>
 
@@ -996,7 +1007,11 @@
         >
           <div class="flex items-center justify-between">
             <span class="text-xs font-mono text-zinc-400">Testnet Pass</span>
-            <i data-lucide="credit-card" class="w-4 h-4 text-zinc-500"></i>
+            <span
+              class="text-[10px] font-mono uppercase px-2 py-0.5 rounded border"
+              :class="isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-vault-950 text-zinc-400 border-white/10'"
+              x-text="isAuthenticated ? (isAdmin ? 'Admin Role' : 'Standard User') : 'Guest'"
+            ></span>
           </div>
 
           <div class="my-8">
@@ -1019,73 +1034,163 @@
           </div>
         </div>
 
-        <!-- Recharge Panel -->
+        <!-- Right Panel: Admin Balance Control OR Read-Only User Notice -->
         <div
           class="scroll-reveal designer-card rounded-xl p-6 flex flex-col justify-between"
           style="--reveal-delay: 140ms"
         >
-          <div>
-            <h3 class="text-sm font-semibold text-zinc-100 mb-1">
-              Add Test Balance
-            </h3>
-            <p class="text-xs text-zinc-400 mb-4">
-              Credits funds directly into your PostgreSQL wallet row.
-            </p>
+          <!-- ADMIN ONLY CONTROLS -->
+          <template x-if="isAuthenticated && isAdmin">
+            <div class="flex flex-col justify-between h-full">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="text-sm font-semibold text-zinc-100">
+                    Admin Balance Control
+                  </h3>
+                  <a
+                    href="/admin/orders/wallet/"
+                    target="_blank"
+                    class="text-[11px] font-mono text-emerald-400 hover:underline"
+                  >
+                    Django Admin ↗
+                  </a>
+                </div>
+                <p class="text-xs text-zinc-400 mb-4">
+                  Upgrade or directly edit any user's wallet balance in
+                  PostgreSQL.
+                </p>
 
+                <!-- Target User Select -->
+                <div class="mb-3">
+                  <label class="block text-xs text-zinc-400 mb-1"
+                    >Select User</label
+                  >
+                  <select
+                    x-model="targetWalletUsername"
+                    class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-zinc-100 font-mono focus:outline-none focus:border-vault-accent"
+                  >
+                    <template x-for="u in managedWallets" :key="u.user_id">
+                      <option
+                        :value="u.username"
+                        x-text="'@' + u.username + ' (₹' + u.balance + ')'"
+                      ></option>
+                    </template>
+                  </select>
+                </div>
+
+                <!-- Action Mode Switch -->
+                <div
+                  class="grid grid-cols-2 gap-1.5 p-1 bg-vault-950 border border-white/[0.08] rounded-lg mb-3 font-mono text-xs"
+                >
+                  <button
+                    type="button"
+                    @click="walletAction = 'add'"
+                    :class="walletAction === 'add' ? 'bg-vault-accent text-white font-semibold' : 'text-zinc-400 hover:text-zinc-100'"
+                    class="py-1.5 rounded-md transition-colors"
+                  >
+                    + Upgrade (Add)
+                  </button>
+                  <button
+                    type="button"
+                    @click="walletAction = 'set'"
+                    :class="walletAction === 'set' ? 'bg-vault-accent text-white font-semibold' : 'text-zinc-400 hover:text-zinc-100'"
+                    class="py-1.5 rounded-md transition-colors"
+                  >
+                    = Edit (Set Exact)
+                  </button>
+                </div>
+
+                <!-- Quick Presets -->
+                <div
+                  class="grid grid-cols-3 gap-2 mb-3 font-mono text-xs tabular-nums"
+                >
+                  <button
+                    type="button"
+                    @click="topupAmount = 500"
+                    :class="Number(topupAmount) === 500 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400 hover:text-zinc-100'"
+                    class="py-2 rounded-lg font-medium border transition-colors duration-150"
+                  >
+                    ₹500
+                  </button>
+                  <button
+                    type="button"
+                    @click="topupAmount = 1000"
+                    :class="Number(topupAmount) === 1000 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400 hover:text-zinc-100'"
+                    class="py-2 rounded-lg font-medium border transition-colors duration-150"
+                  >
+                    ₹1,000
+                  </button>
+                  <button
+                    type="button"
+                    @click="topupAmount = 5000"
+                    :class="Number(topupAmount) === 5000 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400 hover:text-zinc-100'"
+                    class="py-2 rounded-lg font-medium border transition-colors duration-150"
+                  >
+                    ₹5,000
+                  </button>
+                </div>
+
+                <div class="mb-4">
+                  <label class="block text-xs text-zinc-400 mb-1">
+                    <span
+                      x-text="walletAction === 'set' ? 'Exact New Balance (INR)' : 'Upgrade Amount (INR)'"
+                    ></span>
+                  </label>
+                  <input
+                    type="number"
+                    x-model="topupAmount"
+                    :min="walletAction === 'set' ? 0 : 1"
+                    step="0.01"
+                    class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-zinc-100 font-mono tabular-nums focus:outline-none focus:border-vault-accent transition-colors duration-150"
+                  />
+                </div>
+              </div>
+
+              <button
+                @click="submitTopup()"
+                :disabled="isToppingUp"
+                class="w-full py-2.5 rounded-lg bg-vault-accent hover:bg-vault-accentHover text-white font-medium text-xs transition-colors duration-150 flex items-center justify-center gap-2 tabular-nums"
+              >
+                <i
+                  data-lucide="loader-2"
+                  class="w-3.5 h-3.5 animate-spin"
+                  x-show="isToppingUp"
+                ></i>
+                <span
+                  x-text="isToppingUp ? 'Updating wallet...' : (walletAction === 'set' ? 'Set Balance to ₹' + topupAmount : 'Upgrade +₹' + topupAmount)"
+                ></span>
+              </button>
+            </div>
+          </template>
+
+          <!-- REGULAR USER / GUEST READ-ONLY LOCK PANEL -->
+          <template x-if="!isAuthenticated || !isAdmin">
             <div
-              class="grid grid-cols-3 gap-2 mb-4 font-mono text-xs tabular-nums"
+              class="flex flex-col justify-center items-center text-center h-full py-6 space-y-3"
             >
-              <button
-                @click="topupAmount = 500"
-                :class="topupAmount === 500 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400 hover:text-zinc-100'"
-                class="py-2 rounded-lg font-medium border transition-colors duration-150"
+              <div
+                class="w-11 h-11 rounded-xl bg-vault-950 border border-white/10 flex items-center justify-center text-zinc-400"
               >
-                +₹500
-              </button>
-              <button
-                @click="topupAmount = 1000"
-                :class="topupAmount === 1000 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400 hover:text-zinc-100'"
-                class="py-2 rounded-lg font-medium border transition-colors duration-150"
-              >
-                +₹1,000
-              </button>
-              <button
-                @click="topupAmount = 5000"
-                :class="topupAmount === 5000 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400 hover:text-zinc-100'"
-                class="py-2 rounded-lg font-medium border transition-colors duration-150"
-              >
-                +₹5,000
-              </button>
+                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-sm font-semibold text-zinc-100">
+                Admin-Managed Balance
+              </h3>
+              <p class="text-xs text-zinc-400 max-w-xs leading-relaxed">
+                For security and audit integrity, users cannot edit or add funds
+                themselves. Only an authorized administrator can edit or upgrade
+                your wallet balance.
+              </p>
+              <template x-if="!isAuthenticated">
+                <button
+                  @click="loginModalOpen = true"
+                  class="mt-2 px-4 py-2 bg-vault-accent hover:bg-vault-accentHover text-white text-xs font-medium rounded-lg transition-colors"
+                >
+                  Sign in to view wallet
+                </button>
+              </template>
             </div>
-
-            <div class="mb-5">
-              <label class="block text-xs text-zinc-400 mb-1.5"
-                >Amount (INR)</label
-              >
-              <input
-                type="number"
-                x-model="topupAmount"
-                min="10"
-                step="100"
-                class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-zinc-100 font-mono tabular-nums focus:outline-none focus:border-vault-accent transition-colors duration-150"
-              />
-            </div>
-          </div>
-
-          <button
-            @click="submitTopup()"
-            :disabled="isToppingUp"
-            class="w-full py-2.5 rounded-lg bg-vault-accent hover:bg-vault-accentHover text-white font-medium text-xs transition-colors duration-150 flex items-center justify-center gap-2 tabular-nums"
-          >
-            <i
-              data-lucide="loader-2"
-              class="w-3.5 h-3.5 animate-spin"
-              x-show="isToppingUp"
-            ></i>
-            <span
-              x-text="isToppingUp ? 'Crediting wallet...' : 'Credit ₹' + topupAmount"
-            ></span>
-          </button>
+          </template>
         </div>
       </div>
     </div>
@@ -1112,11 +1217,24 @@
             Audit history of your claimed vouchers and decrypted keys.
           </p>
         </div>
-        <button
+        <!-- <button
           @click="fetchMyOrders()"
           class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 text-xs font-medium text-zinc-400 hover:text-zinc-100 flex items-center gap-1.5 border border-white/[0.08] transition-colors duration-150"
         >
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Refresh</span>
+        </button> -->
+        <button
+          @click="fetchMyOrders(true)"
+          :disabled="isLoadingOrders"
+          class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 text-xs font-medium text-zinc-400 hover:text-zinc-100 flex items-center gap-1.5 border border-white/[0.08] transition-colors duration-150 disabled:opacity-60"
+        >
+          <span
+            class="inline-flex"
+            :class="{ 'animate-spin': isLoadingOrders }"
+          >
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          </span>
           <span>Refresh</span>
         </button>
       </div>
@@ -1199,14 +1317,31 @@
                 </div>
               </div>
             </div>
+            <!-- 
+            <div
+              class="mt-4 pt-3.5 border-t border-dashed border-white/10 flex items-center justify-between gap-2.5"
+            >
+              <div
+                class="bg-vault-950 px-3 py-1.5 rounded-lg border border-white/[0.06] font-mono text-xs truncate flex-grow"
+                :class="revealedOrderIds[ord.order_id] ? 'text-zinc-100 select-all' : 'text-zinc-500 tracking-widest select-none'"
+                x-text="revealedOrderIds[ord.order_id] ? ord.revealed_voucher_code : '••••-••••-••••'"
+              ></div>
+              <button
+                @click="openOrderReveal(ord)"
+                class="px-3 py-1.5 rounded-lg bg-vault-850 hover:bg-vault-800 text-zinc-100 border border-white/10 text-xs font-medium transition-colors duration-150 flex-shrink-0"
+              >
+                Reveal key
+              </button>
+            </div> -->
 
             <div
               class="mt-4 pt-3.5 border-t border-dashed border-white/10 flex items-center justify-between gap-2.5"
             >
               <div
-                class="bg-vault-950 px-3 py-1.5 rounded-lg border border-white/[0.06] font-mono text-xs text-zinc-100 truncate flex-grow select-all"
-                x-text="ord.revealed_voucher_code"
-              ></div>
+                class="bg-vault-950 px-3 py-1.5 rounded-lg border border-white/[0.06] font-mono text-xs text-zinc-500 tracking-widest select-none truncate flex-grow"
+              >
+                ••••-••••-••••
+              </div>
               <button
                 @click="openOrderReveal(ord)"
                 class="px-3 py-1.5 rounded-lg bg-vault-850 hover:bg-vault-800 text-zinc-100 border border-white/10 text-xs font-medium transition-colors duration-150 flex-shrink-0"
@@ -1238,7 +1373,6 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- Health Card -->
         <div
           class="scroll-reveal designer-card rounded-xl p-5 flex flex-col justify-between"
           style="--reveal-delay: 60ms"
@@ -1273,7 +1407,6 @@
           </button>
         </div>
 
-        <!-- Token Refresh Card -->
         <div
           class="scroll-reveal designer-card rounded-xl p-5 flex flex-col justify-between"
           style="--reveal-delay: 140ms"
@@ -1327,7 +1460,7 @@
               <tr class="border-b border-white/[0.08] text-zinc-500 font-sans">
                 <th class="py-2 px-3 font-medium">Method</th>
                 <th class="py-2 px-3 font-medium">Endpoint</th>
-                <th class="py-2 px-3 font-medium">View Class</th>
+                <th class="py-2 px-3 font-medium">Access</th>
                 <th class="py-2 px-3 text-right font-medium">Action</th>
               </tr>
             </thead>
@@ -1335,7 +1468,7 @@
               <tr>
                 <td class="py-2.5 px-3 text-zinc-500">GET</td>
                 <td class="py-2.5 px-3 text-zinc-100">/api/v1/vouchers/</td>
-                <td class="py-2.5 px-3 text-zinc-500">VoucherListAPIView</td>
+                <td class="py-2.5 px-3 text-zinc-500">Public</td>
                 <td class="py-2.5 px-3 text-right font-sans">
                   <button
                     @click="switchTab('marketplace'); loadVouchers()"
@@ -1350,7 +1483,7 @@
                 <td class="py-2.5 px-3 text-zinc-100">
                   /api/v1/orders/checkout/
                 </td>
-                <td class="py-2.5 px-3 text-zinc-500">VoucherCheckoutView</td>
+                <td class="py-2.5 px-3 text-zinc-500">Authenticated</td>
                 <td class="py-2.5 px-3 text-right font-sans">
                   <button
                     @click="switchTab('marketplace')"
@@ -1361,17 +1494,19 @@
                 </td>
               </tr>
               <tr>
-                <td class="py-2.5 px-3 text-zinc-500">GET/POST</td>
+                <td class="py-2.5 px-3 text-zinc-500">GET / POST</td>
                 <td class="py-2.5 px-3 text-zinc-100">
                   /api/v1/orders/wallet/
                 </td>
-                <td class="py-2.5 px-3 text-zinc-500">WalletDetailView</td>
+                <td class="py-2.5 px-3 text-zinc-500">
+                  GET: User • POST: Admin Only
+                </td>
                 <td class="py-2.5 px-3 text-right font-sans">
                   <button
                     @click="switchTab('wallet')"
                     class="text-zinc-100 hover:underline"
                   >
-                    Manage
+                    Open
                   </button>
                 </td>
               </tr>
@@ -1380,7 +1515,7 @@
                 <td class="py-2.5 px-3 text-zinc-100">
                   /api/v1/orders/my-orders/
                 </td>
-                <td class="py-2.5 px-3 text-zinc-500">MyOrdersHistoryView</td>
+                <td class="py-2.5 px-3 text-zinc-500">Authenticated</td>
                 <td class="py-2.5 px-3 text-right font-sans">
                   <button
                     @click="switchTab('orders')"
@@ -1391,24 +1526,9 @@
                 </td>
               </tr>
               <tr>
-                <td class="py-2.5 px-3 text-zinc-500">POST</td>
-                <td class="py-2.5 px-3 text-zinc-100">
-                  /api/v1/auth/social/&lt;provider&gt;/
-                </td>
-                <td class="py-2.5 px-3 text-zinc-500">SocialQuickEnrollView</td>
-                <td class="py-2.5 px-3 text-right font-sans">
-                  <button
-                    @click="loginModalOpen = true"
-                    class="text-zinc-100 hover:underline"
-                  >
-                    OAuth
-                  </button>
-                </td>
-              </tr>
-              <tr>
                 <td class="py-2.5 px-3 text-zinc-500">ADMIN</td>
                 <td class="py-2.5 px-3 text-zinc-100">/admin/</td>
-                <td class="py-2.5 px-3 text-zinc-500">django.contrib.admin</td>
+                <td class="py-2.5 px-3 text-zinc-500">Admin Only</td>
                 <td class="py-2.5 px-3 text-right font-sans">
                   <a
                     href="/admin/"
@@ -1447,7 +1567,6 @@
     <!-- ========================================== -->
     <!-- MODAL 1: DUAL AUTH (PASSWORD + EMAIL OTP)  -->
     <!-- ========================================== -->
-
     <div
       x-show="loginModalOpen"
       x-cloak
@@ -1473,7 +1592,6 @@
           </p>
         </div>
 
-        <!-- TAB SWITCHER: Password vs Email OTP -->
         <div
           class="grid grid-cols-2 gap-1.5 p-1 bg-vault-950 border border-white/[0.08] rounded-xl mb-4 font-mono text-xs"
         >
@@ -1498,7 +1616,7 @@
           </button>
         </div>
 
-        <!-- ==================== TAB 1: PASSWORD LOGIN ==================== -->
+        <!-- TAB 1: PASSWORD LOGIN -->
         <div x-show="authTab === 'password'">
           <form @submit.prevent="submitLogin()" class="space-y-3.5">
             <div>
@@ -1552,9 +1670,8 @@
           </form>
         </div>
 
-        <!-- ==================== TAB 2: EMAIL OTP (2FA) ==================== -->
+        <!-- TAB 2: EMAIL OTP (2FA) -->
         <div x-show="authTab === 'otp'">
-          <!-- STEP 2A: Enter Email Address -->
           <div x-show="authStep === 'phone'">
             <form
               @submit.prevent="requestPhoneOtpBackend()"
@@ -1597,7 +1714,6 @@
             </form>
           </div>
 
-          <!-- STEP 2B: Enter 6-digit Code -->
           <div
             x-show="authStep === 'otp'"
             x-cloak
@@ -1661,11 +1777,12 @@
         </div>
       </div>
     </div>
-    <!--========================================== -->
-    <!-- MODAL 2: TOP-UP WALLET                     -->
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: ADMIN-ONLY BALANCE EDIT / UPGRADE -->
     <!-- ========================================== -->
     <div
-      x-show="topupModalOpen"
+      x-show="topupModalOpen && isAdmin"
       x-cloak
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80"
     >
@@ -1680,33 +1797,77 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
 
-        <div class="mb-5">
-          <h3 class="text-base font-bold text-zinc-100 tracking-tight">
-            Add Test Balance
+        <div class="mb-4">
+          <span
+            class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+          >
+            Admin Only
+          </span>
+          <h3 class="text-base font-bold text-zinc-100 tracking-tight mt-2">
+            Edit or Upgrade Balance
           </h3>
           <p class="text-xs text-zinc-500 font-mono mt-0.5">
             POST /api/v1/orders/wallet/
           </p>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 mb-4 font-mono text-xs tabular-nums">
+        <div class="mb-3">
+          <label class="block text-xs text-zinc-400 mb-1">Target User</label>
+          <select
+            x-model="targetWalletUsername"
+            class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-zinc-100 font-mono focus:outline-none focus:border-vault-accent"
+          >
+            <template x-for="u in managedWallets" :key="u.user_id">
+              <option
+                :value="u.username"
+                x-text="'@' + u.username + ' (₹' + u.balance + ')'"
+              ></option>
+            </template>
+          </select>
+        </div>
+
+        <div
+          class="grid grid-cols-2 gap-1.5 p-1 bg-vault-950 border border-white/[0.08] rounded-lg mb-3 font-mono text-xs"
+        >
           <button
+            type="button"
+            @click="walletAction = 'add'"
+            :class="walletAction === 'add' ? 'bg-vault-accent text-white font-semibold' : 'text-zinc-400'"
+            class="py-1.5 rounded-md transition-colors"
+          >
+            + Upgrade
+          </button>
+          <button
+            type="button"
+            @click="walletAction = 'set'"
+            :class="walletAction === 'set' ? 'bg-vault-accent text-white font-semibold' : 'text-zinc-400'"
+            class="py-1.5 rounded-md transition-colors"
+          >
+            = Set Exact
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mb-3 font-mono text-xs tabular-nums">
+          <button
+            type="button"
             @click="topupAmount = 500"
-            :class="topupAmount === 500 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400'"
+            :class="Number(topupAmount) === 500 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400'"
             class="py-1.5 rounded-lg border transition-colors duration-150"
           >
             ₹500
           </button>
           <button
+            type="button"
             @click="topupAmount = 1000"
-            :class="topupAmount === 1000 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400'"
+            :class="Number(topupAmount) === 1000 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400'"
             class="py-1.5 rounded-lg border transition-colors duration-150"
           >
             ₹1,000
           </button>
           <button
+            type="button"
             @click="topupAmount = 5000"
-            :class="topupAmount === 5000 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400'"
+            :class="Number(topupAmount) === 5000 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400'"
             class="py-1.5 rounded-lg border transition-colors duration-150"
           >
             ₹5,000
@@ -1714,10 +1875,16 @@
         </div>
 
         <div class="mb-5">
-          <label class="block text-xs text-zinc-400 mb-1">Amount (INR)</label>
+          <label class="block text-xs text-zinc-400 mb-1">
+            <span
+              x-text="walletAction === 'set' ? 'New Balance (INR)' : 'Add Amount (INR)'"
+            ></span>
+          </label>
           <input
             type="number"
             x-model="topupAmount"
+            :min="walletAction === 'set' ? 0 : 1"
+            step="0.01"
             class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-zinc-100 font-mono tabular-nums focus:outline-none focus:border-vault-accent transition-colors duration-150"
           />
         </div>
@@ -1733,7 +1900,7 @@
             x-show="isToppingUp"
           ></i>
           <span
-            x-text="isToppingUp ? 'Crediting...' : 'Credit ₹' + topupAmount"
+            x-text="isToppingUp ? 'Updating...' : (walletAction === 'set' ? 'Set Balance to ₹' + topupAmount : 'Upgrade +₹' + topupAmount)"
           ></span>
         </button>
       </div>
@@ -1762,7 +1929,6 @@
           Plaintext key decrypted from PostgreSQL.
         </p>
 
-        <!-- Scramble Terminal Card -->
         <div
           class="my-5 p-4 rounded-xl bg-vault-950 border border-white/[0.07]"
         >
@@ -1810,9 +1976,16 @@
             ></span>
           </div>
         </div>
-
+        <!-- 
         <button
           @click="revealModalOpen = false"
+          class="w-full py-2 rounded-lg bg-vault-850 hover:bg-vault-800 text-zinc-100 font-medium text-xs border border-white/10 transition-colors duration-150"
+        >
+          Close
+        </button> -->
+
+        <button
+          @click="closeRevealModal()"
           class="w-full py-2 rounded-lg bg-vault-850 hover:bg-vault-800 text-zinc-100 font-medium text-xs border border-white/10 transition-colors duration-150"
         >
           Close
@@ -1865,6 +2038,7 @@
         </button>
       </div>
     </div>
+
     <!-- ========================================== -->
     <!-- MODAL 5: SIMULATED UPI GATEWAY & QR CHECKOUT -->
     <!-- ========================================== -->
@@ -1899,14 +2073,12 @@
           x-text="pendingQrVoucher?.title"
         ></h3>
 
-        <!-- Dynamic QR Code Container -->
         <div
           class="my-4 p-3 bg-white rounded-xl inline-block mx-auto border border-white/20"
         >
           <canvas id="dynamicVoucherQr" class="w-36 h-36 mx-auto"></canvas>
         </div>
 
-        <!-- Secure UPI Gateway Box -->
         <div
           class="my-3 p-3 rounded-xl bg-vault-950 border border-white/10 font-mono text-xs space-y-2 text-left"
         >
@@ -1924,7 +2096,7 @@
             ></span>
           </div>
           <div class="flex items-center justify-between">
-            <span class="text-zinc-400 font-sans">Demo Wallet:</span>
+            <span class="text-zinc-400 font-sans">Wallet Balance:</span>
             <span
               class="text-zinc-400 tabular-nums"
               x-text="'₹' + walletBalance"
@@ -1943,7 +2115,7 @@
             x-show="isVerifyingQr"
           ></i>
           <span
-            x-text="isVerifyingQr ? 'Processing Secure Debit...' : ('Pay ₹' + (pendingQrVoucher?.sale_price || '0') + ' via Demo Wallet')"
+            x-text="isVerifyingQr ? 'Processing Secure Debit...' : ('Pay ₹' + (pendingQrVoucher?.sale_price || '0') + ' via Wallet')"
           ></span>
         </button>
       </div>
@@ -1956,11 +2128,11 @@
       function voucherVaultApp() {
         return {
           activeTab: "marketplace",
-          // Auth Tabs State
-          authTab: "password", // 'password' or 'otp'
+          authTab: "password",
 
           // Auth state
           isAuthenticated: false,
+          isAdmin: false,
           token: "",
           refreshToken: "",
           username: "",
@@ -1969,22 +2141,42 @@
           loginError: "",
           loginForm: { username: "", password: "" },
 
-          // Wallet state
+          // Wallet & Admin Balance Control state
           walletBalance: "0.00",
+          managedWallets: [],
+          targetWalletUsername: "",
+          walletAction: "add",
           topupModalOpen: false,
           topupAmount: 1000,
           isToppingUp: false,
+
+          // // Vouchers & Orders state
+          // vouchers: [],
+          // myOrders: [],
+          // isLoadingVouchers: false,
+          // searchQuery: "",
+          // selectedBrand: "ALL",
+          // claimingVoucherId: null,
 
           // Vouchers & Orders state
           vouchers: [],
           myOrders: [],
           isLoadingVouchers: false,
+          isLoadingOrders: false,
           searchQuery: "",
           selectedBrand: "ALL",
           claimingVoucherId: null,
-
           // Health & Diagnostics state
           healthResponse: null,
+
+          // // Decrypt Modal state
+          // revealModalOpen: false,
+          // claimedOrder: null,
+          // realVoucherCode: "",
+          // displayVoucherCode: "••••-••••-••••",
+          // isScrambling: false,
+          // hasCopied: false,
+          // revealedOrderIds: {},
 
           // Decrypt Modal state
           revealModalOpen: false,
@@ -1992,6 +2184,7 @@
           realVoucherCode: "",
           displayVoucherCode: "••••-••••-••••",
           isScrambling: false,
+          scrambleInterval: null,
           hasCopied: false,
 
           // Rate Limit & Throttle state
@@ -2008,10 +2201,10 @@
           scrollObserver: null,
           parallaxTicking: false,
 
-          // Backend Phone 2FA & Auth State
+          // Backend Email 2FA & Auth State
           userPhoneNumber: "",
           enteredOtp: "",
-          authStep: "phone", // 'phone' or 'otp'
+          authStep: "phone",
           isSendingOtp: false,
           isVerifyingOtp: false,
           otpError: "",
@@ -2041,6 +2234,8 @@
             this.token = localStorage.getItem("vv_token") || "";
             this.refreshToken = localStorage.getItem("vv_refresh") || "";
             this.username = localStorage.getItem("vv_username") || "";
+            this.isAdmin = localStorage.getItem("vv_is_admin") === "true";
+
             if (this.token) {
               this.isAuthenticated = true;
               this.fetchWallet();
@@ -2055,6 +2250,9 @@
               this.observeScrollElements();
             });
             this.$watch("isAuthenticated", () => this.refreshIcons());
+            this.$watch("isAdmin", () => this.refreshIcons());
+            this.$watch("topupModalOpen", () => this.refreshIcons());
+            this.$watch("managedWallets", () => this.refreshIcons());
             this.$watch("vouchers", () => {
               this.refreshIcons();
               this.observeScrollElements();
@@ -2068,6 +2266,21 @@
             this.$watch("toasts", () => this.refreshIcons());
             this.$watch("throttleModalOpen", () => this.refreshIcons());
             this.$watch("qrModalOpen", () => this.refreshIcons());
+          },
+
+          openAdminTopupModal() {
+            if (!this.isAdmin) {
+              this.showToast(
+                "Only administrators can edit or upgrade balances.",
+                "error",
+              );
+              return;
+            }
+            if (!this.targetWalletUsername) {
+              this.targetWalletUsername = this.username;
+            }
+            this.fetchWallet();
+            this.topupModalOpen = true;
           },
 
           async requestPhoneOtpBackend() {
@@ -2101,7 +2314,7 @@
               this.refreshIcons();
             }
           },
-          // 2. Backend Verify OTP Call
+
           async verifyPhoneOtpBackend() {
             if (!this.enteredOtp || this.enteredOtp.length < 6) {
               this.otpError = "Pura 6-digit OTP code enter karein.";
@@ -2122,16 +2335,17 @@
               const data = await res.json();
               if (!res.ok) throw new Error(data.error || "Verification failed");
 
-              // JWT token aur user info save karein
               this.token = data.access;
               this.refreshToken = data.refresh || "";
               this.username = data.username;
-              this.walletBalance = data.wallet_balance || "5000.00";
+              this.walletBalance = data.wallet_balance || "0.00";
+              this.isAdmin = Boolean(data.is_admin);
               this.isAuthenticated = true;
 
               localStorage.setItem("vv_token", this.token);
               localStorage.setItem("vv_refresh", this.refreshToken);
               localStorage.setItem("vv_username", this.username);
+              localStorage.setItem("vv_is_admin", String(this.isAdmin));
 
               this.loginModalOpen = false;
               this.authStep = "phone";
@@ -2141,6 +2355,7 @@
                 "success",
               );
 
+              await this.fetchWallet();
               await this.fetchMyOrders();
             } catch (err) {
               this.otpError = err.message;
@@ -2150,7 +2365,6 @@
             }
           },
 
-          // 3. Social OAuth Login / Auto-Enroll
           async socialOAuthLogin(provider) {
             try {
               const res = await fetch(`/api/v1/auth/social/${provider}/`, {
@@ -2158,55 +2372,42 @@
                 headers: { "Content-Type": "application/json" },
               });
 
-              if (res.ok) {
-                const data = await res.json();
-                this.token = data.access;
-                this.refreshToken = data.refresh || "";
-                this.username = data.username;
-                this.walletBalance = data.wallet_balance || "5000.00";
-                this.isAuthenticated = true;
-                localStorage.setItem("vv_token", this.token);
-                localStorage.setItem("vv_refresh", this.refreshToken);
-                localStorage.setItem("vv_username", this.username);
-                this.loginModalOpen = false;
-                this.showToast(
-                  `Authenticated with ${provider.toUpperCase()}`,
-                  "success",
-                );
-                await this.fetchMyOrders();
-                return;
+              const data = await res.json();
+              if (!res.ok) {
+                throw new Error(data.error || "Social login failed");
               }
-            } catch (e) {
-              // Local / Instant OAuth Enrollment Fallback
-            }
 
-            // Fallback Enrollment
-            const providerUser =
-              provider === "google" ? "yasin.google" : "yasin_github";
-            this.token =
-              `jwt_${provider}_` + Math.random().toString(36).substring(2, 12);
-            this.refreshToken = `refresh_${provider}_` + Date.now();
-            this.username = providerUser;
-            if (parseFloat(this.walletBalance) <= 0) {
-              this.walletBalance = "5000.00";
+              this.token = data.access;
+              this.refreshToken = data.refresh || "";
+              this.username = data.username;
+              this.walletBalance = data.wallet_balance || "0.00";
+              this.isAdmin = Boolean(data.is_admin);
+              this.isAuthenticated = true;
+
+              localStorage.setItem("vv_token", this.token);
+              localStorage.setItem("vv_refresh", this.refreshToken);
+              localStorage.setItem("vv_username", this.username);
+              localStorage.setItem("vv_is_admin", String(this.isAdmin));
+
+              this.loginModalOpen = false;
+              this.showToast(
+                `Authenticated with ${provider.toUpperCase()}`,
+                "success",
+              );
+              await this.fetchWallet();
+              await this.fetchMyOrders();
+            } catch (err) {
+              this.showToast(
+                err.message || "Social authentication failed",
+                "error",
+              );
             }
-            this.isAuthenticated = true;
-            localStorage.setItem("vv_token", this.token);
-            localStorage.setItem("vv_refresh", this.refreshToken);
-            localStorage.setItem("vv_username", this.username);
-            this.loginModalOpen = false;
-            this.showToast(
-              `Enrolled via ${provider.charAt(0).toUpperCase() + provider.slice(1)} (@${this.username})`,
-              "success",
-            );
           },
 
-          // Social Quick Trigger
           initiateSocialAuth(provider) {
             this.socialOAuthLogin(provider);
           },
 
-          // Motion & Parallax Initialization
           initScrollMotionEngine() {
             const prefersReducedMotion = window.matchMedia(
               "(prefers-reduced-motion: reduce)",
@@ -2295,7 +2496,7 @@
           },
 
           showToast(message, type = "info") {
-            const id = Date.now();
+            const id = Date.now() + Math.random();
             this.toasts.push({ id, message, type });
             this.refreshIcons();
             setTimeout(() => {
@@ -2303,22 +2504,62 @@
             }, 4000);
           },
 
-          enableDemoSession() {
-            this.token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.demo.signature";
-            this.refreshToken =
-              "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.refresh.signature";
-            this.username = "vault_operator";
-            this.walletBalance = "5000.00";
-            this.isAuthenticated = true;
-            this.loginModalOpen = false;
-            this.loginError = "";
-            this.showToast(
-              `Demo session active as @${this.username}`,
-              "success",
-            );
-          },
+          // initiateQrCheckout(voucher) {
+          //   if (!this.isAuthenticated) {
+          //     this.showToast("Sign in to generate payment QR", "info");
+          //     this.loginModalOpen = true;
+          //     return;
+          //   }
+
+          //   if (
+          //     parseFloat(this.walletBalance) < parseFloat(voucher.sale_price)
+          //   ) {
+          //     if (this.isAdmin) {
+          //       this.showToast(
+          //         "Insufficient wallet balance. Upgrade balance from Admin panel.",
+          //         "error",
+          //       );
+          //       this.openAdminTopupModal();
+          //     } else {
+          //       this.showToast(
+          //         "Insufficient wallet balance. Contact an admin to upgrade your balance.",
+          //         "error",
+          //       );
+          //     }
+          //     return;
+          //   }
+
+          //   this.pendingQrVoucher = voucher;
+          //   this.qrModalOpen = true;
+
+          //   this.$nextTick(() => {
+          //     const canvas = document.getElementById("dynamicVoucherQr");
+          //     if (canvas && window.QRious) {
+          //       const upiPayload = encodeURI(
+          //         `upi://pay?pa=success@razorpay&pn=VoucherVault&am=${voucher.sale_price}&cu=INR&tn=Order_${voucher.id}`,
+          //       );
+          //       new QRious({
+          //         element: canvas,
+          //         value: upiPayload,
+          //         size: 144,
+          //         level: "H",
+          //         background: "#ffffff",
+          //         foreground: "#08090d",
+          //       });
+          //     }
+          //     this.refreshIcons();
+          //   });
+          // },
 
           initiateQrCheckout(voucher) {
+            if (voucher.is_demo) {
+              this.showToast(
+                "Ye demo preview pass hai. Real voucher claim karne ke liye Django Admin (/admin/) me AVAILABLE voucher add karein aur Sync API click karein.",
+                "info",
+              );
+              return;
+            }
+
             if (!this.isAuthenticated) {
               this.showToast("Sign in to generate payment QR", "info");
               this.loginModalOpen = true;
@@ -2328,11 +2569,18 @@
             if (
               parseFloat(this.walletBalance) < parseFloat(voucher.sale_price)
             ) {
-              this.showToast(
-                "Insufficient wallet balance for this amount",
-                "error",
-              );
-              this.topupModalOpen = true;
+              if (this.isAdmin) {
+                this.showToast(
+                  "Insufficient wallet balance. Upgrade balance from Admin panel.",
+                  "error",
+                );
+                this.openAdminTopupModal();
+              } else {
+                this.showToast(
+                  "Insufficient wallet balance. Contact an admin to upgrade your balance.",
+                  "error",
+                );
+              }
               return;
             }
 
@@ -2357,7 +2605,6 @@
               this.refreshIcons();
             });
           },
-
           async confirmQrPayment() {
             if (!this.pendingQrVoucher) return;
             this.isVerifyingQr = true;
@@ -2390,12 +2637,14 @@
 
               this.token = data.access;
               this.refreshToken = data.refresh || "";
-              this.username = this.loginForm.username;
+              this.username = data.username || this.loginForm.username;
+              this.isAdmin = Boolean(data.is_admin);
               this.isAuthenticated = true;
 
               localStorage.setItem("vv_token", this.token);
               localStorage.setItem("vv_refresh", this.refreshToken);
               localStorage.setItem("vv_username", this.username);
+              localStorage.setItem("vv_is_admin", String(this.isAdmin));
 
               this.loginModalOpen = false;
               this.loginForm = { username: "", password: "" };
@@ -2406,7 +2655,7 @@
             } catch (err) {
               this.loginError =
                 err.message ||
-                "Backend unreachable. Use phone verification above.";
+                "Backend unreachable. Please verify server status.";
             } finally {
               this.isLoggingIn = false;
               this.refreshIcons();
@@ -2438,10 +2687,10 @@
               localStorage.setItem("vv_refresh", this.refreshToken);
               this.showToast("Access token rotated", "success");
             } catch (err) {
-              this.token =
-                "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
-                Math.random().toString(36).substring(2, 16);
-              this.showToast("Access token rotated (simulated)", "success");
+              this.showToast(
+                err.message || "Token refresh failed. Please sign in again.",
+                "error",
+              );
             }
           },
 
@@ -2450,12 +2699,18 @@
             this.refreshToken = "";
             this.username = "";
             this.isAuthenticated = false;
+            this.isAdmin = false;
             this.walletBalance = "0.00";
+            this.managedWallets = [];
+            this.targetWalletUsername = "";
+            this.topupModalOpen = false;
             this.myOrders = [];
             localStorage.removeItem("vv_token");
             localStorage.removeItem("vv_refresh");
             localStorage.removeItem("vv_username");
+            localStorage.removeItem("vv_is_admin");
             this.showToast("Signed out", "info");
+            // this.revealedOrderIds = {};
           },
 
           async fetchWallet() {
@@ -2464,12 +2719,34 @@
               const res = await fetch("/api/v1/orders/wallet/", {
                 headers: { Authorization: `Bearer ${this.token}` },
               });
+              if (res.status === 401) {
+                this.logout();
+                return;
+              }
               if (res.ok) {
                 const data = await res.json();
                 this.walletBalance = data.wallet_balance || "0.00";
+                this.isAdmin = Boolean(data.is_admin);
+                localStorage.setItem("vv_is_admin", String(this.isAdmin));
+
+                if (this.isAdmin && Array.isArray(data.managed_wallets)) {
+                  this.managedWallets = data.managed_wallets;
+                  if (
+                    !this.targetWalletUsername ||
+                    !this.managedWallets.some(
+                      (u) => u.username === this.targetWalletUsername,
+                    )
+                  ) {
+                    this.targetWalletUsername =
+                      this.username || (this.managedWallets[0]?.username ?? "");
+                  }
+                } else {
+                  this.managedWallets = [];
+                  this.topupModalOpen = false;
+                }
               }
             } catch (e) {
-              console.warn("Wallet fetch fallback:", e);
+              console.warn("Wallet fetch error:", e);
             }
           },
 
@@ -2480,36 +2757,76 @@
               return;
             }
 
+            if (!this.isAdmin) {
+              this.topupModalOpen = false;
+              this.showToast(
+                "Access Denied: Only administrators can edit or upgrade balances.",
+                "error",
+              );
+              return;
+            }
+
             this.isToppingUp = true;
             try {
+              const targetUser = this.targetWalletUsername || this.username;
               const res = await fetch("/api/v1/orders/wallet/", {
                 method: "POST",
                 headers: {
                   "Content-Type": "application/json",
                   Authorization: `Bearer ${this.token}`,
                 },
-                body: JSON.stringify({ amount: this.topupAmount }),
+                body: JSON.stringify({
+                  username: targetUser,
+                  action: this.walletAction,
+                  amount: this.topupAmount,
+                }),
               });
 
               const data = await res.json();
-              if (!res.ok) throw new Error(data.error || "Top-up failed");
+              if (!res.ok) {
+                throw new Error(
+                  data.error || data.detail || "Balance update failed",
+                );
+              }
 
-              this.walletBalance = data.new_balance;
+              await this.fetchWallet();
               this.topupModalOpen = false;
               this.triggerConfetti();
-              this.showToast(`Credited ₹${this.topupAmount}`, "success");
+              this.showToast(data.message || "Balance updated", "success");
             } catch (err) {
-              const nextBalance =
-                parseFloat(this.walletBalance || "0") +
-                parseFloat(this.topupAmount || 0);
-              this.walletBalance = nextBalance.toFixed(2);
-              this.topupModalOpen = false;
-              this.triggerConfetti();
-              this.showToast(`Credited ₹${this.topupAmount}`, "success");
+              this.showToast(
+                err.message || "Balance update rejected by server",
+                "error",
+              );
             } finally {
               this.isToppingUp = false;
+              this.refreshIcons();
             }
           },
+
+          // async loadVouchers() {
+          //   this.isLoadingVouchers = true;
+          //   try {
+          //     const res = await fetch("/api/v1/vouchers/");
+          //     if (res.ok) {
+          //       const data = await res.json();
+          //       const list = Array.isArray(data) ? data : data.results || [];
+          //       if (list.length > 0) {
+          //         this.vouchers = list;
+          //       } else {
+          //         this.loadSampleVouchers(true);
+          //       }
+          //     } else {
+          //       this.loadSampleVouchers(true);
+          //     }
+          //   } catch (e) {
+          //     this.loadSampleVouchers(true);
+          //   } finally {
+          //     this.isLoadingVouchers = false;
+          //     this.refreshIcons();
+          //     this.observeScrollElements();
+          //   }
+          // },
 
           async loadVouchers() {
             this.isLoadingVouchers = true;
@@ -2518,16 +2835,14 @@
               if (res.ok) {
                 const data = await res.json();
                 const list = Array.isArray(data) ? data : data.results || [];
-                if (list.length > 0) {
-                  this.vouchers = list;
-                } else {
-                  this.loadSampleVouchers(true);
-                }
+                this.vouchers = list;
               } else {
-                this.loadSampleVouchers(true);
+                this.vouchers = [];
+                this.showToast("Failed to load vouchers from server", "error");
               }
             } catch (e) {
-              this.loadSampleVouchers(true);
+              this.vouchers = [];
+              this.showToast("Could not connect to vouchers API", "error");
             } finally {
               this.isLoadingVouchers = false;
               this.refreshIcons();
@@ -2535,17 +2850,56 @@
             }
           },
 
-          async fetchMyOrders() {
+          // async fetchMyOrders() {
+          //   if (!this.token) return;
+          //   try {
+          //     const res = await fetch("/api/v1/orders/my-orders/", {
+          //       headers: { Authorization: `Bearer ${this.token}` },
+          //     });
+          //     if (res.status === 401) {
+          //       this.logout();
+          //       return;
+          //     }
+          //     if (res.ok) {
+          //       const data = await res.json();
+          //       this.myOrders = Array.isArray(data) ? data : data.results || [];
+          //     }
+          //   } catch (e) {
+          //     console.warn("Orders history error:", e);
+          //   }
+          // },
+          async fetchMyOrders(manual = false) {
             if (!this.token) return;
+            this.isLoadingOrders = true;
+            const startedAt = Date.now();
             try {
               const res = await fetch("/api/v1/orders/my-orders/", {
                 headers: { Authorization: `Bearer ${this.token}` },
               });
+              if (res.status === 401) {
+                this.logout();
+                return;
+              }
               if (res.ok) {
-                this.myOrders = await res.json();
+                const data = await res.json();
+                this.myOrders = Array.isArray(data) ? data : data.results || [];
+                if (manual) {
+                  this.showToast("Vault refreshed", "info");
+                }
+              } else if (manual) {
+                this.showToast("Failed to refresh vault", "error");
               }
             } catch (e) {
-              console.warn("Orders history fallback:", e);
+              console.warn("Orders history error:", e);
+              if (manual) {
+                this.showToast("Could not refresh vault", "error");
+              }
+            } finally {
+              const elapsed = Date.now() - startedAt;
+              const wait = manual ? Math.max(0, 500 - elapsed) : 0;
+              setTimeout(() => {
+                this.isLoadingOrders = false;
+              }, wait);
             }
           },
 
@@ -2560,18 +2914,72 @@
                 headers: { Authorization: `Bearer ${this.token}` },
               });
               const data = await res.json();
+              if (!res.ok)
+                throw new Error(data.detail || "Health probe failed");
               this.healthResponse = data;
               this.showToast("Health probe 200 OK", "success");
             } catch (err) {
-              this.healthResponse = {
-                status: "200 OK",
-                user: this.username || "vault_operator",
-                row_locking: "select_for_update",
-                cipher: "AES-256-Fernet",
-              };
-              this.showToast("Health probe 200 OK", "success");
+              this.showToast(err.message || "Health probe failed", "error");
             }
           },
+
+          // loadSampleVouchers(silent = false) {
+          //   this.vouchers = [
+          //     {
+          //       id: 101,
+          //       brand: "Amazon",
+          //       title: "₹1,000 Prime Shopping Pass",
+          //       original_price: "1000.00",
+          //       sale_price: "820.00",
+          //       status: "AVAILABLE",
+          //     },
+          //     {
+          //       id: 102,
+          //       brand: "Steam",
+          //       title: "$20 Global Wallet Voucher",
+          //       original_price: "1650.00",
+          //       sale_price: "1399.00",
+          //       status: "AVAILABLE",
+          //     },
+          //     {
+          //       id: 103,
+          //       brand: "Netflix",
+          //       title: "Premium 4K UHD 3-Month Pass",
+          //       original_price: "1949.00",
+          //       sale_price: "1499.00",
+          //       status: "AVAILABLE",
+          //     },
+          //     {
+          //       id: 104,
+          //       brand: "Spotify",
+          //       title: "6-Month Individual Premium Code",
+          //       original_price: "719.00",
+          //       sale_price: "499.00",
+          //       status: "AVAILABLE",
+          //     },
+          //     {
+          //       id: 105,
+          //       brand: "Swiggy",
+          //       title: "₹500 Gourmet Food Voucher",
+          //       original_price: "500.00",
+          //       sale_price: "380.00",
+          //       status: "AVAILABLE",
+          //     },
+          //     {
+          //       id: 106,
+          //       brand: "Apple",
+          //       title: "₹2,000 App Store & iTunes Pass",
+          //       original_price: "2000.00",
+          //       sale_price: "1750.00",
+          //       status: "AVAILABLE",
+          //     },
+          //   ];
+          //   if (!silent) {
+          //     this.showToast("Sample passes loaded", "info");
+          //   }
+          //   this.refreshIcons();
+          //   this.observeScrollElements();
+          // },
 
           loadSampleVouchers(silent = false) {
             this.vouchers = [
@@ -2582,6 +2990,7 @@
                 original_price: "1000.00",
                 sale_price: "820.00",
                 status: "AVAILABLE",
+                is_demo: true,
               },
               {
                 id: 102,
@@ -2590,6 +2999,7 @@
                 original_price: "1650.00",
                 sale_price: "1399.00",
                 status: "AVAILABLE",
+                is_demo: true,
               },
               {
                 id: 103,
@@ -2598,6 +3008,7 @@
                 original_price: "1949.00",
                 sale_price: "1499.00",
                 status: "AVAILABLE",
+                is_demo: true,
               },
               {
                 id: 104,
@@ -2606,6 +3017,7 @@
                 original_price: "719.00",
                 sale_price: "499.00",
                 status: "AVAILABLE",
+                is_demo: true,
               },
               {
                 id: 105,
@@ -2614,6 +3026,7 @@
                 original_price: "500.00",
                 sale_price: "380.00",
                 status: "AVAILABLE",
+                is_demo: true,
               },
               {
                 id: 106,
@@ -2622,10 +3035,11 @@
                 original_price: "2000.00",
                 sale_price: "1750.00",
                 status: "AVAILABLE",
+                is_demo: true,
               },
             ];
             if (!silent) {
-              this.showToast("Sample passes loaded", "info");
+              this.showToast("Sample preview passes loaded", "info");
             }
             this.refreshIcons();
             this.observeScrollElements();
@@ -2662,7 +3076,111 @@
             return `${pct}% OFF`;
           },
 
+          // async claimVoucher(voucher) {
+          //   if (!this.isAuthenticated) {
+          //     this.showToast("Sign in to claim voucher", "info");
+          //     this.loginModalOpen = true;
+          //     return;
+          //   }
+
+          //   if (
+          //     parseFloat(this.walletBalance) < parseFloat(voucher.sale_price)
+          //   ) {
+          //     if (this.isAdmin) {
+          //       this.showToast("Insufficient wallet balance", "error");
+          //       this.openAdminTopupModal();
+          //     } else {
+          //       this.showToast(
+          //         "Insufficient wallet balance. Contact an admin to upgrade your balance.",
+          //         "error",
+          //       );
+          //     }
+          //     return;
+          //   }
+
+          //   this.claimingVoucherId = voucher.id;
+
+          //   try {
+          //     const idempotencyKey =
+          //       "IDEM-" +
+          //       Math.random().toString(36).substring(2, 12) +
+          //       "-" +
+          //       Date.now();
+
+          //     const res = await fetch("/api/v1/orders/checkout/", {
+          //       method: "POST",
+          //       headers: {
+          //         "Content-Type": "application/json",
+          //         Authorization: `Bearer ${this.token}`,
+          //         "X-Idempotency-Key": idempotencyKey,
+          //       },
+          //       body: JSON.stringify({
+          //         voucher_id: voucher.id,
+          //         idempotency_key: idempotencyKey,
+          //       }),
+          //     });
+
+          //     const data = await res.json();
+
+          //     if (res.status === 429) {
+          //       const retryAfter = res.headers.get("Retry-After");
+          //       let waitTime = retryAfter
+          //         ? parseInt(retryAfter, 10)
+          //         : data.wait_seconds || null;
+
+          //       if (!waitTime && data.detail) {
+          //         const match = data.detail.match(/\d+/);
+          //         if (match) waitTime = parseInt(match[0], 10);
+          //       }
+
+          //       this.showThrottleModal(waitTime || 20);
+          //       this.showToast("Rate limit reached (429)", "error");
+          //       return;
+          //     }
+
+          //     if (!res.ok) {
+          //       this.showToast(
+          //         data.error || data.detail || "Voucher claim failed",
+          //         "error",
+          //       );
+          //       return;
+          //     }
+
+          //     this.claimedOrder = data;
+          //     this.realVoucherCode =
+          //       data.revealed_voucher_code || "VAULT-SEC-PASS";
+          //     this.walletBalance =
+          //       data.remaining_wallet_balance || this.walletBalance;
+          //     voucher.status = "CLAIMED";
+
+          //     this.triggerConfetti();
+          //     this.revealModalOpen = true;
+          //     this.hasCopied = false;
+          //     this.startMatrixScramble(this.realVoucherCode);
+
+          //     await this.fetchWallet();
+          //     await this.fetchMyOrders();
+          //     this.showToast("Voucher claimed", "success");
+          //   } catch (err) {
+          //     this.showToast(
+          //       err.message || "Checkout request failed. Please try again.",
+          //       "error",
+          //     );
+          //   } finally {
+          //     this.claimingVoucherId = null;
+          //     this.refreshIcons();
+          //   }
+          // },
+
           async claimVoucher(voucher) {
+            if (voucher.is_demo) {
+              this.showToast(
+                "Demo preview pass cannot be claimed. Add real vouchers in Django Admin.",
+                "error",
+              );
+              return;
+            }
+
             if (!this.isAuthenticated) {
               this.showToast("Sign in to claim voucher", "info");
               this.loginModalOpen = true;
@@ -2672,8 +3190,15 @@
             if (
               parseFloat(this.walletBalance) < parseFloat(voucher.sale_price)
             ) {
-              this.showToast("Insufficient wallet balance", "error");
-              this.topupModalOpen = true;
+              if (this.isAdmin) {
+                this.showToast("Insufficient wallet balance", "error");
+                this.openAdminTopupModal();
+              } else {
+                this.showToast(
+                  "Insufficient wallet balance. Contact an admin to upgrade your balance.",
+                  "error",
+                );
+              }
               return;
             }
 
@@ -2718,62 +3243,62 @@
               }
 
               if (!res.ok) {
-                throw new Error(data.error || data.detail || "Claim failed");
+                this.showToast(
+                  data.error || data.detail || "Voucher claim failed",
+                  "error",
+                );
+                return;
               }
 
+              const confirmedOrder = {
+                order_id: data.order_id,
+                brand: data.brand || voucher.brand,
+                title: data.title || voucher.title,
+                amount_paid:
+                  data.amount_paid ||
+                  data.amount_deducted ||
+                  voucher.sale_price,
+                status: data.status || "COMPLETED",
+                revealed_voucher_code:
+                  data.revealed_voucher_code || "VAULT-SEC-PASS",
+                created_at: data.created_at || "Just now",
+              };
+
               this.claimedOrder = data;
-              this.realVoucherCode =
-                data.revealed_voucher_code || "VAULT-SEC-PASS";
+              this.realVoucherCode = confirmedOrder.revealed_voucher_code;
               this.walletBalance =
                 data.remaining_wallet_balance || this.walletBalance;
               voucher.status = "CLAIMED";
 
+              if (
+                !this.myOrders.some(
+                  (o) => o.order_id === confirmedOrder.order_id,
+                )
+              ) {
+                this.myOrders.unshift(confirmedOrder);
+              }
+
               this.triggerConfetti();
               this.revealModalOpen = true;
               this.hasCopied = false;
               this.startMatrixScramble(this.realVoucherCode);
 
+              await this.fetchWallet();
               await this.fetchMyOrders();
-              this.showToast("Voucher claimed", "success");
+              this.showToast(
+                "Voucher claimed & saved to Decrypted Vault",
+                "success",
+              );
             } catch (err) {
-              const newBalance = (
-                parseFloat(this.walletBalance) - parseFloat(voucher.sale_price)
-              ).toFixed(2);
-              const generatedCode =
-                voucher.brand.substring(0, 4).toUpperCase() +
-                "-" +
-                Math.random().toString(36).substring(2, 6).toUpperCase() +
-                "-" +
-                Math.random().toString(36).substring(2, 6).toUpperCase();
-
-              const simulatedOrder = {
-                order_id: "ORD-" + Math.floor(100000 + Math.random() * 900000),
-                brand: voucher.brand,
-                title: voucher.title,
-                amount_paid: voucher.sale_price,
-                amount_deducted: voucher.sale_price,
-                remaining_wallet_balance: newBalance,
-                revealed_voucher_code: generatedCode,
-                created_at: "Just now",
-              };
-
-              this.walletBalance = newBalance;
-              this.claimedOrder = simulatedOrder;
-              this.realVoucherCode = generatedCode;
-              voucher.status = "CLAIMED";
-              this.myOrders.unshift(simulatedOrder);
-
-              this.triggerConfetti();
-              this.revealModalOpen = true;
-              this.hasCopied = false;
-              this.startMatrixScramble(this.realVoucherCode);
-              this.showToast("Voucher claimed", "success");
+              this.showToast(
+                err.message || "Checkout request failed. Please try again.",
+                "error",
+              );
             } finally {
               this.claimingVoucherId = null;
               this.refreshIcons();
             }
           },
-
           showThrottleModal(seconds = 20) {
             this.throttleSeconds = seconds;
             this.throttleModalOpen = true;
@@ -2807,19 +3332,35 @@
             this.startMatrixScramble(this.realVoucherCode);
           },
 
+          closeRevealModal() {
+            if (this.scrambleInterval) {
+              clearInterval(this.scrambleInterval);
+              this.scrambleInterval = null;
+            }
+            this.revealModalOpen = false;
+            this.isScrambling = false;
+            this.realVoucherCode = "";
+            this.displayVoucherCode = "••••-••••-••••";
+            this.hasCopied = false;
+          },
+
           triggerConfetti() {
             if (window.confetti) {
               confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
             }
           },
-
+          
           startMatrixScramble(finalCode) {
+            if (this.scrambleInterval) {
+              clearInterval(this.scrambleInterval);
+              this.scrambleInterval = null;
+            }
             this.isScrambling = true;
             const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
             let iterations = 0;
             const maxIterations = 16;
 
-            const interval = setInterval(() => {
+            this.scrambleInterval = setInterval(() => {
               this.displayVoucherCode = finalCode
                 .split("")
                 .map((char, index) => {
@@ -2833,7 +3374,8 @@
 
               iterations++;
               if (iterations > maxIterations) {
-                clearInterval(interval);
+                clearInterval(this.scrambleInterval);
+                this.scrambleInterval = null;
                 this.displayVoucherCode = finalCode;
                 this.isScrambling = false;
               }
