@@ -1,8 +1,10 @@
 from datetime import timedelta
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 # Development Secret Key (When you are production code while keeps .env in it!)
 SECRET_KEY = "django-insecure-vouchervault-super-secret-key-change-later"
@@ -26,6 +28,7 @@ INSTALLED_APPS = [
     # Local Apps
     "vouchers",
     "orders",
+    "anymail",
 ]
 
 from django.urls import reverse_lazy
@@ -202,13 +205,25 @@ SIMPLE_JWT = {
 }
 
 
+# # ==========================================
+# # GMAIL SMTP CONFIGURATION (LIFETIME FREE)
+# # ==========================================
+# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# EMAIL_HOST = 'smtp.gmail.com'
+# EMAIL_PORT = 587
+# EMAIL_USE_TLS = True
+# EMAIL_HOST_USER = 'sbshabbir8090@gmail.com'          # That is Host Gmail id!
+# EMAIL_HOST_PASSWORD = 'yltpdmuoetpdzbkf'           # That is 16 character app password!
+# DEFAULT_FROM_EMAIL = f'VoucherVault Security <{EMAIL_HOST_USER}>'
+
 # ==========================================
-# GMAIL SMTP CONFIGURATION (LIFETIME FREE)
+# BREVO API EMAIL CONFIGURATION (FREE 300/DAY)
 # ==========================================
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'sbshabbir8090@gmail.com'          # That is Host Gmail id!
-EMAIL_HOST_PASSWORD = 'yltpdmuoetpdzbkf'           # That is 16 character app password!
-DEFAULT_FROM_EMAIL = f'VoucherVault Security <{EMAIL_HOST_USER}>'
+EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+
+ANYMAIL = {
+    "BREVO_API_KEY": os.environ.get("BREVO_API_KEY"),
+}
+
+EMAIL_HOST_USER = os.environ.get("DEFAULT_FROM_EMAIL", "sbshabbir8090@gmail.com")
+DEFAULT_FROM_EMAIL = f"VoucherVault Security <{EMAIL_HOST_USER}>"
