@@ -7,6 +7,8 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 from orders.views import StandardLoginView, SendPhoneOTPView, VerifyPhoneOTPView
+from django.http import HttpResponse
+from django.urls import path
 
 urlpatterns = [
     # 1. Interactive Frontend Home
@@ -32,4 +34,31 @@ urlpatterns = [
     path("api/v1/auth/login/", StandardLoginView.as_view(), name="standard-login"),
     path("api/v1/auth/send-otp/", SendPhoneOTPView.as_view(), name="send-otp"),
     path("api/v1/auth/verify-otp/", VerifyPhoneOTPView.as_view(), name="verify-otp"),
+    path("robots.txt", robots_txt),
+    path("sitemap.xml", sitemap_xml),
 ]
+
+
+def robots_txt(request):
+    domain = request.build_absolute_uri("/").rstrip("/")
+    content = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /admin/\n"
+        "Disallow: /api/\n"
+        f"Sitemap: {domain}/sitemap.xml\n"
+    )
+    return HttpResponse(content, content_type="text/plain")
+
+
+def sitemap_xml(request):
+    domain = request.build_absolute_uri("/").rstrip("/")
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>{domain}/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>"""
+    return HttpResponse(xml, content_type="application/xml")
