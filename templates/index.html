@@ -44,6 +44,7 @@
         "url": "https://vouchervalut.vercel.app/"
       }
     </script>
+
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,42 +53,22 @@
       rel="stylesheet"
     />
 
-    <!-- QRious (Client-Side Dynamic QR Code Generator) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <!-- Precompiled Production Tailwind CSS -->
+    <link rel="stylesheet" href="/static/css/output.css" />
 
-    <!-- Tailwind CSS (CDN) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['"Plus Jakarta Sans"', "sans-serif"],
-              mono: ['"JetBrains Mono"', "monospace"],
-            },
-            colors: {
-              vault: {
-                950: "#08090d",
-                900: "#0f1117",
-                850: "#161922",
-                800: "#1e2230",
-                accent: "#4f46e5",
-                accentHover: "#4338ca",
-              },
-            },
-          },
-        },
-      };
-    </script>
-
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
-    <!-- Alpine.js -->
+    <!-- Deferred Non-Blocking Scripts (Pinned Versions) -->
+    <script
+      defer
+      src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"
+    ></script>
+    <script
+      defer
+      src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"
+    ></script>
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"
@@ -96,6 +77,13 @@
     <style>
       [x-cloak] {
         display: none !important;
+      }
+
+      button,
+      a,
+      select,
+      input {
+        touch-action: manipulation;
       }
 
       .tabular-nums {
@@ -125,14 +113,14 @@
         backface-visibility: hidden;
       }
 
-      /* Cinematic Scroll-Triggered Fade-In & Slide-Up */
+      /* Scroll-Triggered Fade-In & Slide-Up (Below-the-fold only) */
       .scroll-reveal {
         opacity: 0;
-        transform: translate3d(0, 28px, 0);
+        transform: translate3d(0, 24px, 0);
         will-change: opacity, transform;
         transition:
-          opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
-          transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
         transition-delay: var(--reveal-delay, 0ms);
       }
 
@@ -155,8 +143,8 @@
         border: 1px solid rgba(255, 255, 255, 0.07);
         border-top: 1px solid rgba(255, 255, 255, 0.12);
         transition:
-          background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-          border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+          background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .designer-card-interactive {
@@ -164,9 +152,9 @@
         border: 1px solid rgba(255, 255, 255, 0.07);
         border-top: 1px solid rgba(255, 255, 255, 0.12);
         transition:
-          background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-          border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-          transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+          background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .designer-card-interactive:hover {
@@ -540,8 +528,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div class="lg:col-span-7 space-y-5">
             <div
-              class="scroll-reveal inline-flex items-center gap-2 text-xs font-mono text-zinc-400 bg-vault-900 border border-white/[0.07] px-2.5 py-1 rounded"
-              style="--reveal-delay: 0ms"
+              class="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 bg-vault-900 border border-white/[0.07] px-2.5 py-1 rounded"
             >
               <span class="w-1.5 h-1.5 rounded-sm bg-vault-accent"></span>
               <span x-show="!isDemoMode"
@@ -553,8 +540,7 @@
             </div>
 
             <h1
-              class="scroll-reveal text-3xl sm:text-5xl font-bold tracking-tight text-zinc-100 leading-[1.12]"
-              style="--reveal-delay: 80ms"
+              class="text-3xl sm:text-5xl font-bold tracking-tight text-zinc-100 leading-[1.12]"
             >
               VoucherValut —<br />
               <span class="text-zinc-400 font-semibold"
@@ -563,8 +549,7 @@
             </h1>
 
             <div
-              class="scroll-reveal text-zinc-400 text-sm sm:text-base max-w-xl leading-relaxed"
-              style="--reveal-delay: 160ms"
+              class="text-zinc-400 text-sm sm:text-base max-w-xl leading-relaxed"
             >
               <!-- Normal User Copy (Default Visible) -->
               <p x-show="!isDemoMode">
@@ -583,10 +568,7 @@
               </p>
             </div>
 
-            <div
-              class="scroll-reveal pt-2 flex flex-col sm:flex-row gap-2.5 max-w-lg"
-              style="--reveal-delay: 240ms"
-            >
+            <div class="pt-2 flex flex-col sm:flex-row gap-2.5 max-w-lg">
               <div class="relative flex-grow">
                 <i
                   data-lucide="search"
@@ -612,16 +594,15 @@
             </div>
           </div>
 
-          <div
-            class="lg:col-span-5 scroll-reveal"
-            style="--reveal-delay: 200ms"
-          >
+          <div class="lg:col-span-5">
             <div class="designer-card rounded-xl overflow-hidden relative">
               <div
                 class="relative h-28 overflow-hidden border-b border-white/[0.07] bg-vault-950"
               >
                 <img
                   src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=80"
+                  loading="lazy"
+                  decoding="async"
                   onerror="
                     this.src =
                       'https://placehold.co/900x300/0f1117/71717a?text=VAULT+TELEMETRY'
@@ -716,7 +697,7 @@
       <!-- Main Marketplace Grid -->
       <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         <div
-          class="scroll-reveal flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-3 border-b border-white/[0.07]"
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-3 border-b border-white/[0.07]"
         >
           <div class="flex items-center gap-2.5">
             <h2 class="text-sm font-semibold text-zinc-100">
@@ -753,9 +734,9 @@
           </div>
         </div>
 
-        <!-- Skeleton State -->
+        <!-- Skeleton State (Only shown when no cached vouchers exist yet) -->
         <div
-          x-show="isLoadingVouchers"
+          x-show="isLoadingVouchers && vouchers.length === 0"
           class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
         >
           <template x-for="i in 6" :key="i">
@@ -774,7 +755,7 @@
         <!-- Empty State -->
         <div
           x-show="!isLoadingVouchers && filteredVouchers.length === 0"
-          class="scroll-reveal text-center py-14 px-6 designer-card rounded-xl max-w-md mx-auto my-6"
+          class="text-center py-14 px-6 designer-card rounded-xl max-w-md mx-auto my-6"
         >
           <div
             class="w-10 h-10 rounded-lg bg-vault-850 border border-white/[0.08] flex items-center justify-center mx-auto mb-3 text-zinc-400"
@@ -807,18 +788,14 @@
           </div>
         </div>
 
-        <!-- Voucher Cards Grid -->
+        <!-- Voucher Cards Grid (Instant 0ms SWR render) -->
         <div
-          x-show="!isLoadingVouchers && filteredVouchers.length > 0"
+          x-show="filteredVouchers.length > 0"
           class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
         >
-          <template
-            x-for="(voucher, idx) in filteredVouchers"
-            :key="voucher.id"
-          >
+          <template x-for="voucher in filteredVouchers" :key="voucher.id">
             <div
-              class="scroll-reveal designer-card-interactive rounded-xl p-5 flex flex-col justify-between relative overflow-hidden"
-              :style="'--reveal-delay: ' + ((idx % 3) * 85) + 'ms'"
+              class="designer-card-interactive rounded-xl p-5 flex flex-col justify-between relative overflow-hidden"
             >
               <div>
                 <div class="flex items-center justify-between mb-2.5 font-mono">
@@ -957,6 +934,8 @@
         >
           <img
             src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1400&q=80"
+            loading="lazy"
+            decoding="async"
             onerror="
               this.src =
                 'https://placehold.co/1400x400/0f1117/71717a?text=CRYPTOGRAPHIC+LEDGER'
@@ -1062,7 +1041,7 @@
           <!-- Card 2 -->
           <div
             class="scroll-reveal designer-card rounded-xl p-5 flex flex-col justify-between"
-            style="--reveal-delay: 100ms"
+            style="--reveal-delay: 80ms"
           >
             <div>
               <div
@@ -1109,7 +1088,7 @@
           <!-- Card 3 -->
           <div
             class="scroll-reveal designer-card rounded-xl p-5 flex flex-col justify-between"
-            style="--reveal-delay: 200ms"
+            style="--reveal-delay: 160ms"
           >
             <div>
               <div
@@ -1161,7 +1140,7 @@
       x-cloak
       class="max-w-4xl mx-auto px-4 sm:px-6 py-10 relative z-10"
     >
-      <div class="scroll-reveal mb-6 pb-4 border-b border-white/[0.07]">
+      <div class="mb-6 pb-4 border-b border-white/[0.07]">
         <span class="text-xs font-mono text-zinc-500">
           GET /api/v1/orders/wallet/ (Admin-Controlled Balance)
         </span>
@@ -1176,10 +1155,7 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
         <!-- Virtual Balance Card -->
-        <div
-          class="scroll-reveal designer-card rounded-xl p-6 flex flex-col justify-between"
-          style="--reveal-delay: 60ms"
-        >
+        <div class="designer-card rounded-xl p-6 flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <span class="text-xs font-mono text-zinc-400">Testnet Pass</span>
             <span
@@ -1210,10 +1186,7 @@
         </div>
 
         <!-- Right Panel: Admin Balance Control OR Read-Only User Notice -->
-        <div
-          class="scroll-reveal designer-card rounded-xl p-6 flex flex-col justify-between"
-          style="--reveal-delay: 140ms"
-        >
+        <div class="designer-card rounded-xl p-6 flex flex-col justify-between">
           <!-- ADMIN ONLY CONTROLS -->
           <template x-if="isAuthenticated && isAdmin">
             <div class="flex flex-col justify-between h-full">
@@ -1379,7 +1352,7 @@
       class="max-w-5xl mx-auto px-4 sm:px-6 py-10 relative z-10"
     >
       <div
-        class="scroll-reveal flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-white/[0.07]"
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-white/[0.07]"
       >
         <div>
           <span class="text-xs font-mono text-zinc-500">
@@ -1408,9 +1381,7 @@
       </div>
 
       <template x-if="!isAuthenticated">
-        <div
-          class="scroll-reveal designer-card rounded-xl p-8 text-center max-w-sm mx-auto"
-        >
+        <div class="designer-card rounded-xl p-8 text-center max-w-sm mx-auto">
           <h3 class="text-sm font-semibold text-zinc-100">Sign in required</h3>
           <p class="text-xs text-zinc-400 mt-1 mb-4">
             Sign in with your account to view decrypted voucher keys.
@@ -1425,9 +1396,7 @@
       </template>
 
       <template x-if="isAuthenticated && myOrders.length === 0">
-        <div
-          class="scroll-reveal designer-card rounded-xl p-8 text-center max-w-sm mx-auto"
-        >
+        <div class="designer-card rounded-xl p-8 text-center max-w-sm mx-auto">
           <h3 class="text-sm font-semibold text-zinc-100">
             No claimed vouchers
           </h3>
@@ -1447,10 +1416,9 @@
         x-show="isAuthenticated && myOrders.length > 0"
         class="grid grid-cols-1 md:grid-cols-2 gap-4"
       >
-        <template x-for="(ord, idx) in myOrders" :key="ord.order_id">
+        <template x-for="ord in myOrders" :key="ord.order_id">
           <div
-            class="scroll-reveal designer-card rounded-xl p-5 flex flex-col justify-between"
-            :style="'--reveal-delay: ' + ((idx % 2) * 80) + 'ms'"
+            class="designer-card rounded-xl p-5 flex flex-col justify-between"
           >
             <div>
               <div
@@ -1514,7 +1482,7 @@
       x-cloak
       class="max-w-5xl mx-auto px-4 sm:px-6 py-10 relative z-10"
     >
-      <div class="scroll-reveal mb-6 pb-4 border-b border-white/[0.07]">
+      <div class="mb-6 pb-4 border-b border-white/[0.07]">
         <span class="text-xs font-mono text-zinc-500"> DRF Diagnostics </span>
         <h2 class="text-2xl font-bold text-zinc-100 tracking-tight mt-1">
           API &amp; JWT Security Lab
@@ -1525,10 +1493,7 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div
-          class="scroll-reveal designer-card rounded-xl p-5 flex flex-col justify-between"
-          style="--reveal-delay: 60ms"
-        >
+        <div class="designer-card rounded-xl p-5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2 font-mono">
               <span class="text-xs text-zinc-400"
@@ -1559,10 +1524,7 @@
           </button>
         </div>
 
-        <div
-          class="scroll-reveal designer-card rounded-xl p-5 flex flex-col justify-between"
-          style="--reveal-delay: 140ms"
-        >
+        <div class="designer-card rounded-xl p-5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2 font-mono">
               <span class="text-xs text-zinc-400"
@@ -1597,10 +1559,7 @@
       </div>
 
       <!-- URL Directory Table -->
-      <div
-        class="scroll-reveal mt-6 designer-card rounded-xl p-5"
-        style="--reveal-delay: 200ms"
-      >
+      <div class="mt-6 designer-card rounded-xl p-5">
         <h3
           class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3"
         >
@@ -2332,9 +2291,10 @@
           pendingQrVoucher: null,
           isVerifyingQr: false,
 
-          // Scroll & Intersection Observer instances
+          // Scroll, Parallax & Debounced Icon Render state
           scrollObserver: null,
           parallaxTicking: false,
+          iconRafId: null,
 
           // Backend Email 2FA & Auth State
           userPhoneNumber: "",
@@ -2392,6 +2352,18 @@
               );
             }
 
+            // Stale-While-Revalidate: Instant 0ms hydration from localStorage
+            try {
+              const cachedVouchers = JSON.parse(
+                localStorage.getItem("vv_vouchers_cache") || "null",
+              );
+              if (Array.isArray(cachedVouchers) && cachedVouchers.length > 0) {
+                this.vouchers = cachedVouchers;
+              }
+            } catch {
+              localStorage.removeItem("vv_vouchers_cache");
+            }
+
             this.token = localStorage.getItem("vv_token") || "";
             this.refreshToken = localStorage.getItem("vv_refresh") || "";
             this.username = localStorage.getItem("vv_username") || "";
@@ -2399,11 +2371,13 @@
 
             if (this.token) {
               this.isAuthenticated = true;
-              this.fetchWallet();
-              this.fetchMyOrders();
+              this.walletBalance =
+                localStorage.getItem("vv_wallet_balance") || "0.00";
+              Promise.all([this.fetchWallet(), this.fetchMyOrders()]);
             }
 
             this.initScrollMotionEngine();
+            this.refreshIcons();
             this.loadVouchers();
 
             this.$watch("isDemoMode", (val) => {
@@ -2420,18 +2394,8 @@
             this.$watch("isAuthenticated", () => this.refreshIcons());
             this.$watch("isAdmin", () => this.refreshIcons());
             this.$watch("topupModalOpen", () => this.refreshIcons());
-            this.$watch("managedWallets", () => this.refreshIcons());
-            this.$watch("vouchers", () => {
-              this.refreshIcons();
-              this.observeScrollElements();
-            });
-            this.$watch("searchQuery", () => this.observeScrollElements());
-            this.$watch("selectedBrand", () => this.observeScrollElements());
-            this.$watch("myOrders", () => {
-              this.refreshIcons();
-              this.observeScrollElements();
-            });
-            this.$watch("toasts", () => this.refreshIcons());
+            this.$watch("vouchers", () => this.refreshIcons());
+            this.$watch("myOrders", () => this.refreshIcons());
             this.$watch("throttleModalOpen", () => this.refreshIcons());
             this.$watch("qrModalOpen", () => this.refreshIcons());
           },
@@ -2554,6 +2518,7 @@
               localStorage.setItem("vv_refresh", this.refreshToken);
               localStorage.setItem("vv_username", this.username);
               localStorage.setItem("vv_is_admin", String(this.isAdmin));
+              localStorage.setItem("vv_wallet_balance", this.walletBalance);
 
               this.loginModalOpen = false;
               this.authStep = "phone";
@@ -2563,8 +2528,7 @@
                 "success",
               );
 
-              await this.fetchWallet();
-              await this.fetchMyOrders();
+              await Promise.all([this.fetchWallet(), this.fetchMyOrders()]);
             } catch (err) {
               this.otpError = err.message;
             } finally {
@@ -2596,14 +2560,14 @@
               localStorage.setItem("vv_refresh", this.refreshToken);
               localStorage.setItem("vv_username", this.username);
               localStorage.setItem("vv_is_admin", String(this.isAdmin));
+              localStorage.setItem("vv_wallet_balance", this.walletBalance);
 
               this.loginModalOpen = false;
               this.showToast(
                 `Authenticated with ${provider.toUpperCase()}`,
                 "success",
               );
-              await this.fetchWallet();
-              await this.fetchMyOrders();
+              await Promise.all([this.fetchWallet(), this.fetchMyOrders()]);
             } catch (err) {
               this.showToast(
                 err.message || "Social authentication failed",
@@ -2695,7 +2659,11 @@
           },
 
           refreshIcons() {
-            this.$nextTick(() => {
+            if (this.iconRafId) {
+              cancelAnimationFrame(this.iconRafId);
+            }
+            this.iconRafId = requestAnimationFrame(() => {
+              this.iconRafId = null;
               if (window.lucide) {
                 lucide.createIcons({
                   attrs: {
@@ -2715,7 +2683,6 @@
             }
             const id = Date.now() + Math.random();
             this.toasts.push({ id, message, type });
-            this.refreshIcons();
             setTimeout(() => {
               this.toasts = this.toasts.filter((t) => t.id !== id);
             }, 3500);
@@ -2772,15 +2739,15 @@
           },
 
           async confirmQrPayment() {
-            if (!this.pendingQrVoucher) return;
+            if (!this.pendingQrVoucher || this.isVerifyingQr) return;
+            const targetVoucher = this.pendingQrVoucher;
             this.isVerifyingQr = true;
-
-            setTimeout(async () => {
-              const targetVoucher = this.pendingQrVoucher;
-              this.isVerifyingQr = false;
-              this.qrModalOpen = false;
+            this.qrModalOpen = false;
+            try {
               await this.claimVoucher(targetVoucher);
-            }, 900);
+            } finally {
+              this.isVerifyingQr = false;
+            }
           },
 
           async submitLogin() {
@@ -2816,8 +2783,7 @@
               this.loginForm = { username: "", password: "" };
               this.showToast(`Signed in as @${this.username}`, "success");
 
-              await this.fetchWallet();
-              await this.fetchMyOrders();
+              await Promise.all([this.fetchWallet(), this.fetchMyOrders()]);
             } catch (err) {
               this.loginError =
                 err.message ||
@@ -2875,6 +2841,7 @@
             localStorage.removeItem("vv_refresh");
             localStorage.removeItem("vv_username");
             localStorage.removeItem("vv_is_admin");
+            localStorage.removeItem("vv_wallet_balance");
             this.showToast("Signed out", "info");
           },
 
@@ -2893,6 +2860,7 @@
                 this.walletBalance = data.wallet_balance || "0.00";
                 this.isAdmin = Boolean(data.is_admin);
                 localStorage.setItem("vv_is_admin", String(this.isAdmin));
+                localStorage.setItem("vv_wallet_balance", this.walletBalance);
 
                 if (this.isAdmin && Array.isArray(data.managed_wallets)) {
                   this.managedWallets = data.managed_wallets;
@@ -2998,6 +2966,14 @@
                 const data = await res.json();
                 const list = Array.isArray(data) ? data : data.results || [];
                 this.vouchers = list;
+                if (list.length > 0) {
+                  localStorage.setItem(
+                    "vv_vouchers_cache",
+                    JSON.stringify(list),
+                  );
+                } else {
+                  localStorage.removeItem("vv_vouchers_cache");
+                }
                 if (isManual) {
                   this.showToast("Vouchers synced", "success");
                 }
@@ -3007,7 +2983,6 @@
                 console.error(
                   `Vouchers API error: HTTP ${res.status} ${res.statusText}`,
                 );
-                this.vouchers = [];
                 if (isManual) {
                   this.showToast(
                     `Unable to load vouchers (HTTP ${res.status}).`,
@@ -3020,7 +2995,6 @@
                 shouldRetry = true;
               } else {
                 console.error("Vouchers API network error:", e);
-                this.vouchers = [];
                 if (isManual) {
                   this.showToast(
                     "Connection issue. Please check your internet and try again.",
@@ -3036,7 +3010,6 @@
               } else {
                 this.isLoadingVouchers = false;
                 this.refreshIcons();
-                this.observeScrollElements();
               }
             }
           },
@@ -3044,7 +3017,6 @@
           async fetchMyOrders(manual = false) {
             if (!this.token) return;
             this.isLoadingOrders = true;
-            const startedAt = Date.now();
             try {
               const res = await fetch("/api/v1/orders/my-orders/", {
                 headers: { Authorization: `Bearer ${this.token}` },
@@ -3072,11 +3044,7 @@
                 this.showToast("Could not refresh vault", "error");
               }
             } finally {
-              const elapsed = Date.now() - startedAt;
-              const wait = manual ? Math.max(0, 500 - elapsed) : 0;
-              setTimeout(() => {
-                this.isLoadingOrders = false;
-              }, wait);
+              this.isLoadingOrders = false;
             }
           },
 
@@ -3161,7 +3129,6 @@
               this.showToast("Sample preview passes loaded", "info");
             }
             this.refreshIcons();
-            this.observeScrollElements();
           },
 
           get uniqueBrands() {
@@ -3222,7 +3189,7 @@
 
             this.claimingVoucherId = voucher.id;
 
-            // Smooth client-side claim flow for Demo Passes (no 404/error)
+            // Instant client-side claim flow for Demo Passes
             if (voucher.is_demo) {
               try {
                 const remainingBalance = Math.max(
@@ -3357,7 +3324,17 @@
               this.realVoucherCode = confirmedOrder.revealed_voucher_code;
               this.walletBalance =
                 data.remaining_wallet_balance || this.walletBalance;
+              localStorage.setItem("vv_wallet_balance", this.walletBalance);
               voucher.status = "CLAIMED";
+
+              // Keep SWR voucher cache in sync
+              const liveVouchers = this.vouchers.filter((v) => !v.is_demo);
+              if (liveVouchers.length > 0) {
+                localStorage.setItem(
+                  "vv_vouchers_cache",
+                  JSON.stringify(liveVouchers),
+                );
+              }
 
               if (
                 !this.myOrders.some(
@@ -3372,8 +3349,7 @@
               this.hasCopied = false;
               this.startMatrixScramble(this.realVoucherCode);
 
-              await this.fetchWallet();
-              await this.fetchMyOrders();
+              Promise.all([this.fetchWallet(), this.fetchMyOrders()]);
               this.showToast(
                 "Voucher claimed & saved to Decrypted Vault",
                 "success",
