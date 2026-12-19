@@ -321,6 +321,7 @@
         </div>
       </template>
     </div>
+
     <!-- ========================================== -->
     <!-- STICKY NAVIGATION BAR                      -->
     <!-- ========================================== -->
@@ -330,10 +331,10 @@
       <div
         class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3"
       >
-        <!-- Brand Logo -->
+        <!-- Brand Logo (Secret 3-Tap Trigger) -->
         <div
-          class="flex items-center gap-2 min-w-0 shrink-0 cursor-pointer"
-          @click="switchTab('marketplace')"
+          class="flex items-center gap-2 min-w-0 shrink-0 cursor-pointer select-none touch-manipulation"
+          @click="handleBrandTap()"
         >
           <div
             class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-vault-900 border border-white/10 flex items-center justify-center shrink-0"
@@ -355,7 +356,7 @@
             x-show="isDemoMode"
             x-cloak
             @click.stop="toggleDemoMode()"
-            title="Technical Demo Mode Active (Click or press Ctrl+Shift+D to hide)"
+            title="Technical Demo Mode Active (Tap to hide)"
             class="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-vault-accent/15 text-indigo-300 border border-vault-accent/40 hover:bg-vault-accent/25 transition-colors shrink-0 whitespace-nowrap"
           >
             <span>DEMO</span>
@@ -572,7 +573,7 @@
                 moment you claim it.
               </p>
 
-              <!-- Technical Demo Copy (Hidden for normal users, toggle via Ctrl+Shift+D or ?demo=true) -->
+              <!-- Technical Demo Copy (Hidden for normal users, toggle via 3-tap logo or Ctrl+Shift+D) -->
               <p x-show="isDemoMode" x-cloak>
                 VoucherVault pairs PostgreSQL pessimistic row locks (<code
                   class="whitespace-nowrap text-zinc-100 bg-vault-900 px-1.5 py-0.5 rounded border border-white/[0.07] text-xs font-mono"
@@ -738,7 +739,7 @@
             </button>
             <button
               type="button"
-              @click="loadVouchers()"
+              @click="loadVouchers(1, true)"
               :disabled="isLoadingVouchers"
               class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100 py-1.5 px-3 rounded-lg bg-vault-900 hover:bg-vault-850 border border-white/[0.08] transition-colors duration-150 whitespace-nowrap"
             >
@@ -1513,26 +1514,14 @@
       x-cloak
       class="max-w-5xl mx-auto px-4 sm:px-6 py-10 relative z-10"
     >
-      <div
-        class="scroll-reveal flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-white/[0.07]"
-      >
-        <div>
-          <span class="text-xs font-mono text-zinc-500"> DRF Diagnostics </span>
-          <h2 class="text-2xl font-bold text-zinc-100 tracking-tight mt-1">
-            API &amp; JWT Security Lab
-          </h2>
-          <p class="text-zinc-400 text-xs mt-1">
-            Test SimpleJWT token rotation and authenticated endpoints.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          @click="toggleDemoMode()"
-          class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 text-xs font-mono text-indigo-300 border border-vault-accent/40 transition-colors duration-150"
-        >
-          Hide Demo Mode (Ctrl+Shift+D)
-        </button>
+      <div class="scroll-reveal mb-6 pb-4 border-b border-white/[0.07]">
+        <span class="text-xs font-mono text-zinc-500"> DRF Diagnostics </span>
+        <h2 class="text-2xl font-bold text-zinc-100 tracking-tight mt-1">
+          API &amp; JWT Security Lab
+        </h2>
+        <p class="text-zinc-400 text-xs mt-1">
+          Test SimpleJWT token rotation and authenticated endpoints.
+        </p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1634,7 +1623,7 @@
                 <td class="py-2.5 px-3 text-zinc-500">Public</td>
                 <td class="py-2.5 px-3 text-right font-sans">
                   <button
-                    @click="switchTab('marketplace'); loadVouchers()"
+                    @click="switchTab('marketplace'); loadVouchers(1, true)"
                     class="text-zinc-100 hover:underline"
                   >
                     Fetch
@@ -2289,6 +2278,8 @@
 
           // Technical Demo Mode (Hidden by default for normal users)
           isDemoMode: false,
+          secretTapCount: 0,
+          secretTapTimer: null,
 
           // Auth state
           isAuthenticated: false,
@@ -2445,6 +2436,30 @@
             this.$watch("qrModalOpen", () => this.refreshIcons());
           },
 
+          handleBrandTap() {
+            this.secretTapCount += 1;
+
+            if (this.secretTapTimer) {
+              clearTimeout(this.secretTapTimer);
+            }
+
+            if (this.secretTapCount >= 3) {
+              this.secretTapCount = 0;
+              this.secretTapTimer = null;
+              this.toggleDemoMode();
+              return;
+            }
+
+            if (this.activeTab !== "marketplace") {
+              this.switchTab("marketplace");
+            }
+
+            this.secretTapTimer = setTimeout(() => {
+              this.secretTapCount = 0;
+              this.secretTapTimer = null;
+            }, 800);
+          },
+
           toggleDemoMode() {
             this.isDemoMode = !this.isDemoMode;
             if (this.isDemoMode) {
@@ -2477,7 +2492,7 @@
           async requestPhoneOtpBackend() {
             const targetEmail = (this.userPhoneNumber || "").trim();
             if (!targetEmail || !targetEmail.includes("@")) {
-              this.loginError = "Kripya valid Gmail address enter karein.";
+              this.loginError = "Please enter a valid email address.";
               return;
             }
             this.loginError = "";
@@ -2494,7 +2509,9 @@
               });
               const data = await res.json();
               if (!res.ok)
-                throw new Error(data.error || "OTP bhejne me problem aayi.");
+                throw new Error(
+                  data.error || "Failed to send OTP. Please try again.",
+                );
 
               this.authStep = "otp";
               this.showToast(data.message, "info");
@@ -2508,7 +2525,7 @@
 
           async verifyPhoneOtpBackend() {
             if (!this.enteredOtp || this.enteredOtp.length < 6) {
-              this.otpError = "Pura 6-digit OTP code enter karein.";
+              this.otpError = "Please enter the complete 6-digit OTP.";
               return;
             }
             this.otpError = "";
@@ -2690,22 +2707,22 @@
           },
 
           showToast(message, type = "info") {
+            if (this.toasts.some((t) => t.message === message)) {
+              return;
+            }
+            if (this.toasts.length >= 2) {
+              this.toasts.shift();
+            }
             const id = Date.now() + Math.random();
             this.toasts.push({ id, message, type });
             this.refreshIcons();
             setTimeout(() => {
               this.toasts = this.toasts.filter((t) => t.id !== id);
-            }, 4000);
+            }, 3500);
           },
 
           initiateQrCheckout(voucher) {
-            if (voucher.is_demo) {
-              this.showToast(
-                "Ye demo preview pass hai. Real voucher claim karne ke liye Django Admin (/admin/) me AVAILABLE voucher add karein aur Sync API click karein.",
-                "info",
-              );
-              return;
-            }
+            if (voucher.status === "CLAIMED") return;
 
             if (!this.isAuthenticated) {
               this.showToast("Sign in to generate payment QR", "info");
@@ -2714,7 +2731,8 @@
             }
 
             if (
-              parseFloat(this.walletBalance) < parseFloat(voucher.sale_price)
+              parseFloat(this.walletBalance || 0) <
+              parseFloat(voucher.sale_price || 0)
             ) {
               if (this.isAdmin) {
                 this.showToast(
@@ -2951,25 +2969,75 @@
             }
           },
 
-          async loadVouchers() {
+          async loadVouchers(attempt = 1, manual = false) {
+            const currentAttempt = typeof attempt === "number" ? attempt : 1;
+            const isManual = Boolean(manual);
+            if (currentAttempt === 1 && this.isLoadingVouchers) return;
+
             this.isLoadingVouchers = true;
+            let shouldRetry = false;
+
             try {
-              const res = await fetch("/api/v1/vouchers/");
+              const headers = { Accept: "application/json" };
+              let res = await fetch("/api/v1/vouchers/", {
+                headers,
+                cache: "no-store",
+              });
+
+              if ((res.status === 401 || res.status === 403) && this.token) {
+                res = await fetch("/api/v1/vouchers/", {
+                  headers: {
+                    ...headers,
+                    Authorization: `Bearer ${this.token}`,
+                  },
+                  cache: "no-store",
+                });
+              }
+
               if (res.ok) {
                 const data = await res.json();
                 const list = Array.isArray(data) ? data : data.results || [];
                 this.vouchers = list;
+                if (isManual) {
+                  this.showToast("Vouchers synced", "success");
+                }
+              } else if (currentAttempt < 3 && res.status >= 500) {
+                shouldRetry = true;
               } else {
+                console.error(
+                  `Vouchers API error: HTTP ${res.status} ${res.statusText}`,
+                );
                 this.vouchers = [];
-                this.showToast("Failed to load vouchers from server", "error");
+                if (isManual) {
+                  this.showToast(
+                    `Unable to load vouchers (HTTP ${res.status}).`,
+                    "error",
+                  );
+                }
               }
             } catch (e) {
-              this.vouchers = [];
-              this.showToast("Could not connect to vouchers API", "error");
+              if (currentAttempt < 3) {
+                shouldRetry = true;
+              } else {
+                console.error("Vouchers API network error:", e);
+                this.vouchers = [];
+                if (isManual) {
+                  this.showToast(
+                    "Connection issue. Please check your internet and try again.",
+                    "error",
+                  );
+                }
+              }
             } finally {
-              this.isLoadingVouchers = false;
-              this.refreshIcons();
-              this.observeScrollElements();
+              if (shouldRetry) {
+                setTimeout(() => {
+                  this.loadVouchers(currentAttempt + 1, isManual);
+                }, 1200 * currentAttempt);
+              } else {
+                this.isLoadingVouchers = false;
+                this.refreshIcons();
+                this.observeScrollElements();
+              }
             }
           },
 
@@ -2987,7 +3055,11 @@
               }
               if (res.ok) {
                 const data = await res.json();
-                this.myOrders = Array.isArray(data) ? data : data.results || [];
+                const serverOrders = Array.isArray(data)
+                  ? data
+                  : data.results || [];
+                const demoOrders = this.myOrders.filter((o) => o.is_demo);
+                this.myOrders = [...demoOrders, ...serverOrders];
                 if (manual) {
                   this.showToast("Vault refreshed", "info");
                 }
@@ -3124,13 +3196,7 @@
           },
 
           async claimVoucher(voucher) {
-            if (voucher.is_demo) {
-              this.showToast(
-                "Demo preview pass cannot be claimed. Add real vouchers in Django Admin.",
-                "error",
-              );
-              return;
-            }
+            if (voucher.status === "CLAIMED") return;
 
             if (!this.isAuthenticated) {
               this.showToast("Sign in to claim voucher", "info");
@@ -3139,7 +3205,8 @@
             }
 
             if (
-              parseFloat(this.walletBalance) < parseFloat(voucher.sale_price)
+              parseFloat(this.walletBalance || 0) <
+              parseFloat(voucher.sale_price || 0)
             ) {
               if (this.isAdmin) {
                 this.showToast("Insufficient wallet balance", "error");
@@ -3155,6 +3222,77 @@
 
             this.claimingVoucherId = voucher.id;
 
+            // Smooth client-side claim flow for Demo Passes (no 404/error)
+            if (voucher.is_demo) {
+              try {
+                const remainingBalance = Math.max(
+                  0,
+                  parseFloat(this.walletBalance || 0) -
+                    parseFloat(voucher.sale_price || 0),
+                ).toFixed(2);
+
+                const brandPrefix = (voucher.brand || "VLT")
+                  .replace(/[^A-Za-z0-9]/g, "")
+                  .toUpperCase()
+                  .slice(0, 4)
+                  .padEnd(4, "X");
+
+                const randomBlock = () =>
+                  Math.random()
+                    .toString(36)
+                    .substring(2, 6)
+                    .toUpperCase()
+                    .padEnd(4, "9");
+
+                const demoCode = `${brandPrefix}-${randomBlock()}-${randomBlock()}`;
+                const demoOrderId = `VV-${Date.now().toString().slice(-6)}${Math.floor(10 + Math.random() * 89)}`;
+                const timestamp = new Date().toLocaleString("en-IN", {
+                  day: "2-digit",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                });
+
+                const demoOrder = {
+                  order_id: demoOrderId,
+                  brand: voucher.brand,
+                  title: voucher.title,
+                  amount_paid: voucher.sale_price,
+                  amount_deducted: voucher.sale_price,
+                  remaining_wallet_balance: remainingBalance,
+                  status: "COMPLETED",
+                  revealed_voucher_code: demoCode,
+                  created_at: timestamp,
+                  is_demo: true,
+                };
+
+                this.claimedOrder = demoOrder;
+                this.realVoucherCode = demoCode;
+                this.walletBalance = remainingBalance;
+                voucher.status = "CLAIMED";
+
+                if (
+                  !this.myOrders.some((o) => o.order_id === demoOrder.order_id)
+                ) {
+                  this.myOrders.unshift(demoOrder);
+                }
+
+                this.triggerConfetti();
+                this.revealModalOpen = true;
+                this.hasCopied = false;
+                this.startMatrixScramble(this.realVoucherCode);
+                this.showToast(
+                  "Voucher claimed & saved to Decrypted Vault",
+                  "success",
+                );
+              } finally {
+                this.claimingVoucherId = null;
+                this.refreshIcons();
+              }
+              return;
+            }
+
+            // Live Database Voucher Checkout Flow
             try {
               const idempotencyKey =
                 "IDEM-" +
