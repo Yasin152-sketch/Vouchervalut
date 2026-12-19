@@ -1,9 +1,15 @@
 <!doctype html>
-<head>
+<html lang="en" class="dark">
+  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VoucherValut — Encrypted Digital Vouchers &amp; Flash Sales</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="/static/favicon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="/static/favicon.png"
+    />
     <link rel="apple-touch-icon" href="/static/favicon.png" />
     <meta
       name="description"
@@ -295,7 +301,7 @@
     <!-- TOAST NOTIFICATION BANNER                  -->
     <!-- ========================================== -->
     <div
-      class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"
+      class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 flex flex-col space-y-2 pointer-events-none"
       x-cloak
     >
       <template x-for="t in toasts" :key="t.id">
@@ -315,7 +321,6 @@
         </div>
       </template>
     </div>
-
     <!-- ========================================== -->
     <!-- STICKY NAVIGATION BAR                      -->
     <!-- ========================================== -->
@@ -323,84 +328,103 @@
       class="sticky top-0 z-40 backdrop-blur-md bg-vault-950/90 border-b border-white/[0.07]"
     >
       <div
-        class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between"
+        class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3"
       >
         <!-- Brand Logo -->
         <div
-          class="flex items-center gap-2.5 cursor-pointer"
+          class="flex items-center gap-2 min-w-0 shrink-0 cursor-pointer"
           @click="switchTab('marketplace')"
         >
           <div
-            class="w-8 h-8 rounded-lg bg-vault-900 border border-white/10 flex items-center justify-center"
+            class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-vault-900 border border-white/10 flex items-center justify-center shrink-0"
           >
             <i data-lucide="shield-check" class="w-4 h-4 text-zinc-100"></i>
           </div>
-          <span class="font-semibold text-sm tracking-tight text-zinc-100">
+          <span
+            class="font-semibold text-sm tracking-tight text-zinc-100 whitespace-nowrap"
+          >
             VoucherVault
           </span>
           <span
-            class="hidden sm:inline-block text-[11px] font-mono text-zinc-500 border border-white/[0.07] bg-vault-900 px-1.5 py-0.5 rounded"
+            class="hidden sm:inline-block text-[11px] font-mono text-zinc-500 border border-white/[0.07] bg-vault-900 px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap"
           >
             v1.0
           </span>
+          <button
+            type="button"
+            x-show="isDemoMode"
+            x-cloak
+            @click.stop="toggleDemoMode()"
+            title="Technical Demo Mode Active (Click or press Ctrl+Shift+D to hide)"
+            class="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-vault-accent/15 text-indigo-300 border border-vault-accent/40 hover:bg-vault-accent/25 transition-colors shrink-0 whitespace-nowrap"
+          >
+            <span>DEMO</span>
+          </button>
         </div>
 
-        <!-- Center Segmented Switcher -->
+        <!-- Center Segmented Switcher (Desktop: lg and above) -->
         <div
-          class="hidden md:flex items-center gap-1 bg-vault-900 p-1 rounded-lg border border-white/[0.07] text-xs font-medium"
+          class="hidden lg:flex items-center gap-1 bg-vault-900 p-1 rounded-lg border border-white/[0.07] text-xs font-medium shrink-0"
         >
           <button
+            type="button"
             @click="switchTab('marketplace')"
             :class="activeTab === 'marketplace' ? 'bg-vault-850 text-zinc-100 border-white/10' : 'text-zinc-400 hover:text-zinc-100 border-transparent'"
-            class="px-3 py-1.5 rounded-md border transition-colors duration-150 flex items-center gap-2"
+            class="px-2.5 xl:px-3 py-1.5 rounded-md border transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Exchange</span>
           </button>
           <button
+            type="button"
             @click="switchTab('wallet')"
             :class="activeTab === 'wallet' ? 'bg-vault-850 text-zinc-100 border-white/10' : 'text-zinc-400 hover:text-zinc-100 border-transparent'"
-            class="px-3 py-1.5 rounded-md border transition-colors duration-150 flex items-center gap-2"
+            class="px-2.5 xl:px-3 py-1.5 rounded-md border transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+            <i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Wallet Studio</span>
           </button>
           <button
+            type="button"
             @click="switchTab('orders')"
             :class="activeTab === 'orders' ? 'bg-vault-850 text-zinc-100 border-white/10' : 'text-zinc-400 hover:text-zinc-100 border-transparent'"
-            class="px-3 py-1.5 rounded-md border transition-colors duration-150 flex items-center gap-2"
+            class="px-2.5 xl:px-3 py-1.5 rounded-md border transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
+            <i data-lucide="ticket" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Decrypted Vault</span>
           </button>
           <button
+            type="button"
+            x-show="isDemoMode"
+            x-cloak
             @click="switchTab('diagnostics')"
             :class="activeTab === 'diagnostics' ? 'bg-vault-850 text-zinc-100 border-white/10' : 'text-zinc-400 hover:text-zinc-100 border-transparent'"
-            class="px-3 py-1.5 rounded-md border transition-colors duration-150 flex items-center gap-2"
+            class="px-2.5 xl:px-3 py-1.5 rounded-md border transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+            <i data-lucide="terminal" class="w-3.5 h-3.5 shrink-0"></i>
             <span>API Lab</span>
           </button>
         </div>
 
         <!-- Right Actions: Wallet & User Auth -->
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2 shrink-0">
           <template x-if="isAuthenticated">
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2 shrink-0">
               <!-- Admin Balance Control Button -->
               <template x-if="isAdmin">
                 <button
+                  type="button"
                   @click="openAdminTopupModal()"
-                  class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 border border-white/[0.08] transition-colors duration-150 text-xs"
+                  class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 border border-white/[0.08] transition-colors duration-150 text-[11px] sm:text-xs whitespace-nowrap shrink-0"
                 >
-                  <span class="text-zinc-400">Balance</span>
+                  <span class="hidden xl:inline text-zinc-400">Balance</span>
                   <span
                     class="font-mono font-semibold text-zinc-100 tabular-nums"
                     x-text="'₹' + (walletBalance || '0.00')"
                     >₹0.00</span
                   >
                   <span
-                    class="text-emerald-400 pl-1.5 border-l border-white/10 font-medium"
+                    class="text-emerald-400 pl-1.5 border-l border-white/10 font-medium whitespace-nowrap"
                     >+ Admin</span
                   >
                 </button>
@@ -409,11 +433,12 @@
               <!-- Standard User Read-Only Balance Pill -->
               <template x-if="!isAdmin">
                 <button
+                  type="button"
                   @click="switchTab('wallet')"
                   title="Balance is managed by Admin"
-                  class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 border border-white/[0.08] transition-colors duration-150 text-xs"
+                  class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 border border-white/[0.08] transition-colors duration-150 text-[11px] sm:text-xs whitespace-nowrap shrink-0"
                 >
-                  <span class="text-zinc-400">Balance</span>
+                  <span class="hidden sm:inline text-zinc-400">Balance</span>
                   <span
                     class="font-mono font-semibold text-zinc-100 tabular-nums"
                     x-text="'₹' + (walletBalance || '0.00')"
@@ -423,23 +448,24 @@
               </template>
 
               <div
-                class="flex items-center gap-2 pl-2 border-l border-white/[0.08]"
+                class="flex items-center gap-1.5 sm:gap-2 pl-2 border-l border-white/[0.08] shrink-0"
               >
                 <span
-                  class="text-xs font-mono text-zinc-400 hidden sm:inline"
+                  class="hidden xl:inline text-xs font-mono text-zinc-400 max-w-[115px] truncate"
                   x-text="'@' + username"
                   >@user</span
                 >
                 <span
                   x-show="isAdmin"
-                  class="hidden sm:inline-block text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                  class="hidden md:inline-flex items-center text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0 whitespace-nowrap"
                 >
                   Admin
                 </span>
                 <button
+                  type="button"
                   @click="logout()"
                   title="Sign out"
-                  class="p-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 text-zinc-400 hover:text-zinc-100 border border-white/[0.08] transition-colors duration-150"
+                  class="p-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 text-zinc-400 hover:text-zinc-100 border border-white/[0.08] transition-colors duration-150 shrink-0"
                 >
                   <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                 </button>
@@ -449,48 +475,58 @@
 
           <template x-if="!isAuthenticated">
             <button
+              type="button"
               @click="loginModalOpen = true"
-              class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-vault-accent hover:bg-vault-accentHover text-white font-medium text-xs transition-colors duration-150"
+              class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg bg-vault-accent hover:bg-vault-accentHover text-white font-medium text-xs transition-colors duration-150 whitespace-nowrap shrink-0"
             >
-              <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+              <i data-lucide="key-round" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Sign in</span>
             </button>
           </template>
         </div>
       </div>
 
-      <!-- Mobile Tabs -->
+      <!-- Mobile & Tablet Tabs (Below lg) -->
       <div
-        class="flex md:hidden items-center justify-around border-t border-white/[0.07] bg-vault-950 py-2 px-2 text-[11px] font-medium"
+        class="flex lg:hidden items-center gap-1 border-t border-white/[0.07] bg-vault-950 px-2 py-1.5 text-[11px] sm:text-xs font-medium"
       >
         <button
+          type="button"
           @click="switchTab('marketplace')"
-          :class="activeTab === 'marketplace' ? 'text-zinc-100' : 'text-zinc-500'"
-          class="flex items-center gap-1.5 py-1"
+          :class="activeTab === 'marketplace' ? 'bg-vault-850 text-zinc-100 border-white/10' : 'text-zinc-500 hover:text-zinc-300 border-transparent'"
+          class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md border transition-colors whitespace-nowrap"
         >
-          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i
-          ><span>Exchange</span>
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Exchange</span>
         </button>
         <button
+          type="button"
           @click="switchTab('wallet')"
-          :class="activeTab === 'wallet' ? 'text-zinc-100' : 'text-zinc-500'"
-          class="flex items-center gap-1.5 py-1"
+          :class="activeTab === 'wallet' ? 'bg-vault-850 text-zinc-100 border-white/10' : 'text-zinc-500 hover:text-zinc-300 border-transparent'"
+          class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md border transition-colors whitespace-nowrap"
         >
-          <i data-lucide="wallet" class="w-3.5 h-3.5"></i><span>Wallet</span>
+          <i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Wallet</span>
         </button>
         <button
+          type="button"
           @click="switchTab('orders')"
-          :class="activeTab === 'orders' ? 'text-zinc-100' : 'text-zinc-500'"
-          class="flex items-center gap-1.5 py-1"
+          :class="activeTab === 'orders' ? 'bg-vault-850 text-zinc-100 border-white/10' : 'text-zinc-500 hover:text-zinc-300 border-transparent'"
+          class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md border transition-colors whitespace-nowrap"
         >
-          <i data-lucide="ticket" class="w-3.5 h-3.5"></i><span>Vault</span>
+          <i data-lucide="ticket" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Vault</span>
         </button>
         <button
+          type="button"
+          x-show="isDemoMode"
+          x-cloak
           @click="switchTab('diagnostics')"
-          :class="activeTab === 'diagnostics' ? 'text-zinc-100' : 'text-zinc-500'"
-          class="flex items-center gap-1.5 py-1"
+          :class="activeTab === 'diagnostics' ? 'bg-vault-850 text-zinc-100 border-white/10' : 'text-zinc-500 hover:text-zinc-300 border-transparent'"
+          class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md border transition-colors whitespace-nowrap"
         >
-          <i data-lucide="terminal" class="w-3.5 h-3.5"></i><span>API Lab</span>
+          <i data-lucide="terminal" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>API Lab</span>
         </button>
       </div>
     </nav>
@@ -507,7 +543,12 @@
               style="--reveal-delay: 0ms"
             >
               <span class="w-1.5 h-1.5 rounded-sm bg-vault-accent"></span>
-              <span>PostgreSQL Row-Level Concurrency Protection</span>
+              <span x-show="!isDemoMode"
+                >Bank-Grade AES-256 Encrypted Digital Vouchers</span
+              >
+              <span x-show="isDemoMode" x-cloak
+                >PostgreSQL Row-Level Concurrency Protection</span
+              >
             </div>
 
             <h1
@@ -520,16 +561,26 @@
               >
             </h1>
 
-            <p
+            <div
               class="scroll-reveal text-zinc-400 text-sm sm:text-base max-w-xl leading-relaxed"
               style="--reveal-delay: 160ms"
             >
-              VoucherVault pairs PostgreSQL pessimistic row locks (<code
-                class="text-zinc-100 bg-vault-900 px-1.5 py-0.5 rounded border border-white/[0.07] text-xs font-mono"
-                >SELECT ... FOR UPDATE</code
-              >) with deterministic idempotency keys to guarantee exclusive,
-              single-claim voucher settlement.
-            </p>
+              <!-- Normal User Copy (Default Visible) -->
+              <p x-show="!isDemoMode">
+                Every voucher is bank-grade encrypted and locked exclusively to
+                your account—guaranteeing instant, duplicate-free delivery the
+                moment you claim it.
+              </p>
+
+              <!-- Technical Demo Copy (Hidden for normal users, toggle via Ctrl+Shift+D or ?demo=true) -->
+              <p x-show="isDemoMode" x-cloak>
+                VoucherVault pairs PostgreSQL pessimistic row locks (<code
+                  class="whitespace-nowrap text-zinc-100 bg-vault-900 px-1.5 py-0.5 rounded border border-white/[0.07] text-xs font-mono"
+                  >SELECT ... FOR UPDATE</code
+                >) with deterministic idempotency keys to guarantee exclusive,
+                single-claim voucher settlement.
+              </p>
+            </div>
 
             <div
               class="scroll-reveal pt-2 flex flex-col sm:flex-row gap-2.5 max-w-lg"
@@ -631,8 +682,23 @@
                 <div
                   class="pt-1 flex items-center justify-between text-xs text-zinc-500"
                 >
-                  <span>Throttle: 3 checkouts / min</span>
+                  <span x-show="!isDemoMode">Instant encrypted settlement</span>
+                  <span x-show="isDemoMode" x-cloak
+                    >Throttle: 3 checkouts / min</span
+                  >
+
                   <button
+                    x-show="!isDemoMode"
+                    class="text-zinc-100 hover:text-zinc-400 font-medium transition-colors duration-150 flex items-center gap-1"
+                    @click="switchTab('orders')"
+                  >
+                    <span>Open Vault</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
+
+                  <button
+                    x-show="isDemoMode"
+                    x-cloak
                     class="text-zinc-100 hover:text-zinc-400 font-medium transition-colors duration-150 flex items-center gap-1"
                     @click="switchTab('diagnostics')"
                   >
@@ -649,7 +715,7 @@
       <!-- Main Marketplace Grid -->
       <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         <div
-          class="scroll-reveal flex items-center justify-between mb-6 pb-3 border-b border-white/[0.07]"
+          class="scroll-reveal flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-3 border-b border-white/[0.07]"
         >
           <div class="flex items-center gap-2.5">
             <h2 class="text-sm font-semibold text-zinc-100">
@@ -661,22 +727,24 @@
             ></span>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 w-full sm:w-auto">
             <button
+              type="button"
               @click="loadSampleVouchers()"
-              class="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100 py-1.5 px-3 rounded-lg bg-vault-900 hover:bg-vault-850 border border-white/[0.08] transition-colors duration-150"
+              class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100 py-1.5 px-3 rounded-lg bg-vault-900 hover:bg-vault-850 border border-white/[0.08] transition-colors duration-150 whitespace-nowrap"
             >
-              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Reset Demo Passes</span>
             </button>
             <button
+              type="button"
               @click="loadVouchers()"
               :disabled="isLoadingVouchers"
-              class="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100 py-1.5 px-3 rounded-lg bg-vault-900 hover:bg-vault-850 border border-white/[0.08] transition-colors duration-150"
+              class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100 py-1.5 px-3 rounded-lg bg-vault-900 hover:bg-vault-850 border border-white/[0.08] transition-colors duration-150 whitespace-nowrap"
             >
               <i
                 data-lucide="refresh-cw"
-                class="w-3.5 h-3.5"
+                class="w-3.5 h-3.5 shrink-0"
                 :class="{ 'animate-spin': isLoadingVouchers }"
               ></i>
               <span>Sync API</span>
@@ -849,7 +917,7 @@
         </div>
       </main>
 
-      <!-- BELOW-THE-FOLD: CRYPTOGRAPHIC ARCHITECTURE -->
+      <!-- BELOW-THE-FOLD: SECURITY & ARCHITECTURE -->
       <section
         class="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-white/[0.07]"
       >
@@ -857,17 +925,29 @@
           <span
             class="text-xs font-mono text-zinc-500 uppercase tracking-wider"
           >
-            Execution Pipeline
+            <span x-show="!isDemoMode">How It Works</span>
+            <span x-show="isDemoMode" x-cloak>Execution Pipeline</span>
           </span>
+
           <h2
             class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight mt-1"
           >
-            Engineered for High-Contention Flash Drops
+            <span x-show="!isDemoMode">Built for Fast, Safe Flash Sales</span>
+            <span x-show="isDemoMode" x-cloak
+              >Engineered for High-Contention Flash Drops</span
+            >
           </h2>
+
           <p class="text-zinc-400 text-sm mt-2 leading-relaxed">
-            Every voucher claim traverses a three-stage transactional pipeline
-            inside PostgreSQL, preventing race conditions even under thousands
-            of concurrent requests.
+            <span x-show="!isDemoMode">
+              Every voucher purchase goes through three quick security checks so
+              your payment stays safe and your voucher is never sold twice.
+            </span>
+            <span x-show="isDemoMode" x-cloak>
+              Every voucher claim traverses a three-stage transactional pipeline
+              inside PostgreSQL, preventing race conditions even under thousands
+              of concurrent requests.
+            </span>
           </p>
         </div>
 
@@ -894,28 +974,46 @@
               class="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 bg-vault-900/90 border border-white/10 px-2.5 py-1 rounded w-fit"
             >
               <i data-lucide="shield" class="w-3.5 h-3.5 text-zinc-100"></i>
-              <span>Zero-Knowledge At-Rest Storage</span>
+              <span x-show="!isDemoMode">Bank-Grade Code Protection</span>
+              <span x-show="isDemoMode" x-cloak
+                >Zero-Knowledge At-Rest Storage</span
+              >
             </div>
 
             <div class="max-w-xl">
               <h3
                 class="text-lg sm:text-xl font-bold text-zinc-100 tracking-tight"
               >
-                Fernet Symmetric Encryption with Ephemeral Decryption
+                <span x-show="!isDemoMode"
+                  >Locked &amp; Protected Until You Buy</span
+                >
+                <span x-show="isDemoMode" x-cloak
+                  >Fernet Symmetric Encryption with Ephemeral Decryption</span
+                >
               </h3>
               <p
                 class="text-xs sm:text-sm text-zinc-400 mt-1.5 leading-relaxed"
               >
-                Plaintext voucher strings never touch disk. Codes are encrypted
-                on ingestion via
-                <code class="text-zinc-100 font-mono">cryptography.fernet</code>
-                and decrypted solely inside memory after wallet debit commits.
+                <span x-show="!isDemoMode">
+                  Your voucher codes are always stored in a locked, unreadable
+                  format. They are unlocked privately for you only after your
+                  payment is confirmed.
+                </span>
+                <span x-show="isDemoMode" x-cloak>
+                  Plaintext voucher strings never touch disk. Codes are
+                  encrypted on ingestion via
+                  <code class="text-zinc-100 font-mono"
+                    >cryptography.fernet</code
+                  >
+                  and decrypted solely inside memory after wallet debit commits.
+                </span>
               </p>
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Card 1 -->
           <div
             class="scroll-reveal designer-card rounded-xl p-5 flex flex-col justify-between"
             style="--reveal-delay: 0ms"
@@ -926,27 +1024,41 @@
               >
                 <i data-lucide="database" class="w-4 h-4 text-zinc-100"></i>
               </div>
-              <span class="text-[11px] font-mono text-zinc-500"
-                >01 / MUTEX LOCK</span
-              >
+              <span class="text-[11px] font-mono text-zinc-500">
+                <span x-show="!isDemoMode">01 / EXCLUSIVE CLAIM</span>
+                <span x-show="isDemoMode" x-cloak>01 / MUTEX LOCK</span>
+              </span>
               <h3 class="text-sm font-semibold text-zinc-100 mt-1">
-                Pessimistic Row Locking
+                <span x-show="!isDemoMode">One Voucher, One Owner</span>
+                <span x-show="isDemoMode" x-cloak>Pessimistic Row Locking</span>
               </h3>
               <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
-                Acquires an exclusive row lock on both the user's wallet and the
-                target voucher inside an
-                <code class="text-zinc-100 font-mono">atomic()</code> block
-                before evaluating balance.
+                <span x-show="!isDemoMode">
+                  The moment you tap claim, we reserve that voucher exclusively
+                  for your account so two people can never buy the same code at
+                  once.
+                </span>
+                <span x-show="isDemoMode" x-cloak>
+                  Acquires an exclusive row lock on both the user's wallet and
+                  the target voucher inside an
+                  <code class="text-zinc-100 font-mono">atomic()</code> block
+                  before evaluating balance.
+                </span>
               </p>
             </div>
             <div
               class="mt-5 pt-3 border-t border-white/[0.06] font-mono text-[11px] text-zinc-500 flex items-center justify-between"
             >
-              <span>PostgreSQL 16</span>
-              <span class="text-zinc-400">NOWAIT / LOCKED</span>
+              <span x-show="!isDemoMode">Instant Lock</span>
+              <span x-show="isDemoMode" x-cloak>PostgreSQL 16</span>
+              <span class="text-zinc-400">
+                <span x-show="!isDemoMode">NO DUPLICATES</span>
+                <span x-show="isDemoMode" x-cloak>NOWAIT / LOCKED</span>
+              </span>
             </div>
           </div>
 
+          <!-- Card 2 -->
           <div
             class="scroll-reveal designer-card rounded-xl p-5 flex flex-col justify-between"
             style="--reveal-delay: 100ms"
@@ -957,27 +1069,43 @@
               >
                 <i data-lucide="fingerprint" class="w-4 h-4 text-zinc-100"></i>
               </div>
-              <span class="text-[11px] font-mono text-zinc-500"
-                >02 / IDEMPOTENCY</span
-              >
+              <span class="text-[11px] font-mono text-zinc-500">
+                <span x-show="!isDemoMode">02 / SAFE PAYMENTS</span>
+                <span x-show="isDemoMode" x-cloak>02 / IDEMPOTENCY</span>
+              </span>
               <h3 class="text-sm font-semibold text-zinc-100 mt-1">
-                Deterministic Replay Guard
+                <span x-show="!isDemoMode">Zero Double-Charge Guarantee</span>
+                <span x-show="isDemoMode" x-cloak
+                  >Deterministic Replay Guard</span
+                >
               </h3>
               <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
-                Every checkout header carries an
-                <code class="text-zinc-100 font-mono">X-Idempotency-Key</code>.
-                Retried network payloads return the original order snapshot
-                without double-charging.
+                <span x-show="!isDemoMode">
+                  Even if your internet slows down or you tap pay twice by
+                  mistake, our system safely returns your original order without
+                  charging you again.
+                </span>
+                <span x-show="isDemoMode" x-cloak>
+                  Every checkout header carries an
+                  <code class="text-zinc-100 font-mono">X-Idempotency-Key</code
+                  >. Retried network payloads return the original order snapshot
+                  without double-charging.
+                </span>
               </p>
             </div>
             <div
               class="mt-5 pt-3 border-t border-white/[0.06] font-mono text-[11px] text-zinc-500 flex items-center justify-between"
             >
-              <span>Unique Constraint</span>
-              <span class="text-zinc-400">SHA-256 Token</span>
+              <span x-show="!isDemoMode">Payment Shield</span>
+              <span x-show="isDemoMode" x-cloak>Unique Constraint</span>
+              <span class="text-zinc-400">
+                <span x-show="!isDemoMode">100% SAFE</span>
+                <span x-show="isDemoMode" x-cloak>SHA-256 Token</span>
+              </span>
             </div>
           </div>
 
+          <!-- Card 3 -->
           <div
             class="scroll-reveal designer-card rounded-xl p-5 flex flex-col justify-between"
             style="--reveal-delay: 200ms"
@@ -988,23 +1116,36 @@
               >
                 <i data-lucide="gauge" class="w-4 h-4 text-zinc-100"></i>
               </div>
-              <span class="text-[11px] font-mono text-zinc-500"
-                >03 / RATE LIMITER</span
-              >
+              <span class="text-[11px] font-mono text-zinc-500">
+                <span x-show="!isDemoMode">03 / FAIR ACCESS</span>
+                <span x-show="isDemoMode" x-cloak>03 / RATE LIMITER</span>
+              </span>
               <h3 class="text-sm font-semibold text-zinc-100 mt-1">
-                Token-Bucket Throttling
+                <span x-show="!isDemoMode">Fair Play Anti-Bot Protection</span>
+                <span x-show="isDemoMode" x-cloak>Token-Bucket Throttling</span>
               </h3>
               <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
-                DRF scoped throttling restricts automated scraping bots to 3
-                checkout attempts per minute per identity, returning structured
-                HTTP 429 telemetry.
+                <span x-show="!isDemoMode">
+                  Smart checkout limits block automated bots from hoarding flash
+                  deals, giving real shoppers a fair chance to grab top
+                  vouchers.
+                </span>
+                <span x-show="isDemoMode" x-cloak>
+                  DRF scoped throttling restricts automated scraping bots to 3
+                  checkout attempts per minute per identity, returning
+                  structured HTTP 429 telemetry.
+                </span>
               </p>
             </div>
             <div
               class="mt-5 pt-3 border-t border-white/[0.06] font-mono text-[11px] text-zinc-500 flex items-center justify-between"
             >
-              <span>HTTP 429 Guard</span>
-              <span class="text-zinc-400">3 req / 60s</span>
+              <span x-show="!isDemoMode">Bot Shield</span>
+              <span x-show="isDemoMode" x-cloak>HTTP 429 Guard</span>
+              <span class="text-zinc-400">
+                <span x-show="!isDemoMode">3 claims / min</span>
+                <span x-show="isDemoMode" x-cloak>3 req / 60s</span>
+              </span>
             </div>
           </div>
         </div>
@@ -1250,13 +1391,6 @@
             Audit history of your claimed vouchers and decrypted keys.
           </p>
         </div>
-        <!-- <button
-          @click="fetchMyOrders()"
-          class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 text-xs font-medium text-zinc-400 hover:text-zinc-100 flex items-center gap-1.5 border border-white/[0.08] transition-colors duration-150"
-        >
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span>Refresh</span>
-        </button> -->
         <button
           @click="fetchMyOrders(true)"
           :disabled="isLoadingOrders"
@@ -1350,22 +1484,6 @@
                 </div>
               </div>
             </div>
-            <!-- 
-            <div
-              class="mt-4 pt-3.5 border-t border-dashed border-white/10 flex items-center justify-between gap-2.5"
-            >
-              <div
-                class="bg-vault-950 px-3 py-1.5 rounded-lg border border-white/[0.06] font-mono text-xs truncate flex-grow"
-                :class="revealedOrderIds[ord.order_id] ? 'text-zinc-100 select-all' : 'text-zinc-500 tracking-widest select-none'"
-                x-text="revealedOrderIds[ord.order_id] ? ord.revealed_voucher_code : '••••-••••-••••'"
-              ></div>
-              <button
-                @click="openOrderReveal(ord)"
-                class="px-3 py-1.5 rounded-lg bg-vault-850 hover:bg-vault-800 text-zinc-100 border border-white/10 text-xs font-medium transition-colors duration-150 flex-shrink-0"
-              >
-                Reveal key
-              </button>
-            </div> -->
 
             <div
               class="mt-4 pt-3.5 border-t border-dashed border-white/10 flex items-center justify-between gap-2.5"
@@ -1388,21 +1506,33 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 4: API & JWT LAB                       -->
+    <!-- TAB 4: API & JWT LAB (TECHNICAL DEMO ONLY) -->
     <!-- ========================================== -->
     <div
-      x-show="activeTab === 'diagnostics'"
+      x-show="activeTab === 'diagnostics' && isDemoMode"
       x-cloak
       class="max-w-5xl mx-auto px-4 sm:px-6 py-10 relative z-10"
     >
-      <div class="scroll-reveal mb-6 pb-4 border-b border-white/[0.07]">
-        <span class="text-xs font-mono text-zinc-500"> DRF Diagnostics </span>
-        <h2 class="text-2xl font-bold text-zinc-100 tracking-tight mt-1">
-          API &amp; JWT Security Lab
-        </h2>
-        <p class="text-zinc-400 text-xs mt-1">
-          Test SimpleJWT token rotation and authenticated endpoints.
-        </p>
+      <div
+        class="scroll-reveal flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-white/[0.07]"
+      >
+        <div>
+          <span class="text-xs font-mono text-zinc-500"> DRF Diagnostics </span>
+          <h2 class="text-2xl font-bold text-zinc-100 tracking-tight mt-1">
+            API &amp; JWT Security Lab
+          </h2>
+          <p class="text-zinc-400 text-xs mt-1">
+            Test SimpleJWT token rotation and authenticated endpoints.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          @click="toggleDemoMode()"
+          class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-850 text-xs font-mono text-indigo-300 border border-vault-accent/40 transition-colors duration-150"
+        >
+          Hide Demo Mode (Ctrl+Shift+D)
+        </button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -2010,13 +2140,6 @@
             ></span>
           </div>
         </div>
-        <!-- 
-        <button
-          @click="revealModalOpen = false"
-          class="w-full py-2 rounded-lg bg-vault-850 hover:bg-vault-800 text-zinc-100 font-medium text-xs border border-white/10 transition-colors duration-150"
-        >
-          Close
-        </button> -->
 
         <button
           @click="closeRevealModal()"
@@ -2164,6 +2287,9 @@
           activeTab: "marketplace",
           authTab: "password",
 
+          // Technical Demo Mode (Hidden by default for normal users)
+          isDemoMode: false,
+
           // Auth state
           isAuthenticated: false,
           isAdmin: false,
@@ -2184,14 +2310,6 @@
           topupAmount: 1000,
           isToppingUp: false,
 
-          // // Vouchers & Orders state
-          // vouchers: [],
-          // myOrders: [],
-          // isLoadingVouchers: false,
-          // searchQuery: "",
-          // selectedBrand: "ALL",
-          // claimingVoucherId: null,
-
           // Vouchers & Orders state
           vouchers: [],
           myOrders: [],
@@ -2200,17 +2318,9 @@
           searchQuery: "",
           selectedBrand: "ALL",
           claimingVoucherId: null,
+
           // Health & Diagnostics state
           healthResponse: null,
-
-          // // Decrypt Modal state
-          // revealModalOpen: false,
-          // claimedOrder: null,
-          // realVoucherCode: "",
-          // displayVoucherCode: "••••-••••-••••",
-          // isScrambling: false,
-          // hasCopied: false,
-          // revealedOrderIds: {},
 
           // Decrypt Modal state
           revealModalOpen: false,
@@ -2247,6 +2357,32 @@
 
           init() {
             const urlParams = new URLSearchParams(window.location.search);
+
+            // Initialize Technical Demo Mode via ?demo=true/false or sessionStorage
+            const demoParam = urlParams.get("demo");
+            if (demoParam === "true") {
+              this.isDemoMode = true;
+              sessionStorage.setItem("vv_technical_demo_mode", "1");
+            } else if (demoParam === "false") {
+              this.isDemoMode = false;
+              sessionStorage.removeItem("vv_technical_demo_mode");
+            } else {
+              this.isDemoMode =
+                sessionStorage.getItem("vv_technical_demo_mode") === "1";
+            }
+
+            // Global shortcut: Ctrl + Shift + D (or Cmd + Shift + D on Mac)
+            window.addEventListener("keydown", (e) => {
+              if (
+                (e.ctrlKey || e.metaKey) &&
+                e.shiftKey &&
+                e.key.toLowerCase() === "d"
+              ) {
+                e.preventDefault();
+                this.toggleDemoMode();
+              }
+            });
+
             if (urlParams.get("access") && urlParams.get("username")) {
               this.token = urlParams.get("access");
               this.refreshToken = urlParams.get("refresh") || "";
@@ -2279,6 +2415,13 @@
             this.initScrollMotionEngine();
             this.loadVouchers();
 
+            this.$watch("isDemoMode", (val) => {
+              if (!val && this.activeTab === "diagnostics") {
+                this.activeTab = "marketplace";
+              }
+              this.refreshIcons();
+              this.observeScrollElements();
+            });
             this.$watch("activeTab", () => {
               this.refreshIcons();
               this.observeScrollElements();
@@ -2300,6 +2443,20 @@
             this.$watch("toasts", () => this.refreshIcons());
             this.$watch("throttleModalOpen", () => this.refreshIcons());
             this.$watch("qrModalOpen", () => this.refreshIcons());
+          },
+
+          toggleDemoMode() {
+            this.isDemoMode = !this.isDemoMode;
+            if (this.isDemoMode) {
+              sessionStorage.setItem("vv_technical_demo_mode", "1");
+              this.showToast("Technical Demo Mode enabled", "info");
+            } else {
+              sessionStorage.removeItem("vv_technical_demo_mode");
+              if (this.activeTab === "diagnostics") {
+                this.activeTab = "marketplace";
+              }
+              this.showToast("Technical Demo Mode hidden", "info");
+            }
           },
 
           openAdminTopupModal() {
@@ -2510,6 +2667,9 @@
           },
 
           switchTab(tab) {
+            if (tab === "diagnostics" && !this.isDemoMode) {
+              return;
+            }
             this.activeTab = tab;
             if (tab === "wallet" && this.isAuthenticated) this.fetchWallet();
             if (tab === "orders" && this.isAuthenticated) this.fetchMyOrders();
@@ -2537,53 +2697,6 @@
               this.toasts = this.toasts.filter((t) => t.id !== id);
             }, 4000);
           },
-
-          // initiateQrCheckout(voucher) {
-          //   if (!this.isAuthenticated) {
-          //     this.showToast("Sign in to generate payment QR", "info");
-          //     this.loginModalOpen = true;
-          //     return;
-          //   }
-
-          //   if (
-          //     parseFloat(this.walletBalance) < parseFloat(voucher.sale_price)
-          //   ) {
-          //     if (this.isAdmin) {
-          //       this.showToast(
-          //         "Insufficient wallet balance. Upgrade balance from Admin panel.",
-          //         "error",
-          //       );
-          //       this.openAdminTopupModal();
-          //     } else {
-          //       this.showToast(
-          //         "Insufficient wallet balance. Contact an admin to upgrade your balance.",
-          //         "error",
-          //       );
-          //     }
-          //     return;
-          //   }
-
-          //   this.pendingQrVoucher = voucher;
-          //   this.qrModalOpen = true;
-
-          //   this.$nextTick(() => {
-          //     const canvas = document.getElementById("dynamicVoucherQr");
-          //     if (canvas && window.QRious) {
-          //       const upiPayload = encodeURI(
-          //         `upi://pay?pa=success@razorpay&pn=VoucherVault&am=${voucher.sale_price}&cu=INR&tn=Order_${voucher.id}`,
-          //       );
-          //       new QRious({
-          //         element: canvas,
-          //         value: upiPayload,
-          //         size: 144,
-          //         level: "H",
-          //         background: "#ffffff",
-          //         foreground: "#08090d",
-          //       });
-          //     }
-          //     this.refreshIcons();
-          //   });
-          // },
 
           initiateQrCheckout(voucher) {
             if (voucher.is_demo) {
@@ -2639,6 +2752,7 @@
               this.refreshIcons();
             });
           },
+
           async confirmQrPayment() {
             if (!this.pendingQrVoucher) return;
             this.isVerifyingQr = true;
@@ -2744,7 +2858,6 @@
             localStorage.removeItem("vv_username");
             localStorage.removeItem("vv_is_admin");
             this.showToast("Signed out", "info");
-            // this.revealedOrderIds = {};
           },
 
           async fetchWallet() {
@@ -2838,30 +2951,6 @@
             }
           },
 
-          // async loadVouchers() {
-          //   this.isLoadingVouchers = true;
-          //   try {
-          //     const res = await fetch("/api/v1/vouchers/");
-          //     if (res.ok) {
-          //       const data = await res.json();
-          //       const list = Array.isArray(data) ? data : data.results || [];
-          //       if (list.length > 0) {
-          //         this.vouchers = list;
-          //       } else {
-          //         this.loadSampleVouchers(true);
-          //       }
-          //     } else {
-          //       this.loadSampleVouchers(true);
-          //     }
-          //   } catch (e) {
-          //     this.loadSampleVouchers(true);
-          //   } finally {
-          //     this.isLoadingVouchers = false;
-          //     this.refreshIcons();
-          //     this.observeScrollElements();
-          //   }
-          // },
-
           async loadVouchers() {
             this.isLoadingVouchers = true;
             try {
@@ -2884,24 +2973,6 @@
             }
           },
 
-          // async fetchMyOrders() {
-          //   if (!this.token) return;
-          //   try {
-          //     const res = await fetch("/api/v1/orders/my-orders/", {
-          //       headers: { Authorization: `Bearer ${this.token}` },
-          //     });
-          //     if (res.status === 401) {
-          //       this.logout();
-          //       return;
-          //     }
-          //     if (res.ok) {
-          //       const data = await res.json();
-          //       this.myOrders = Array.isArray(data) ? data : data.results || [];
-          //     }
-          //   } catch (e) {
-          //     console.warn("Orders history error:", e);
-          //   }
-          // },
           async fetchMyOrders(manual = false) {
             if (!this.token) return;
             this.isLoadingOrders = true;
@@ -2956,64 +3027,6 @@
               this.showToast(err.message || "Health probe failed", "error");
             }
           },
-
-          // loadSampleVouchers(silent = false) {
-          //   this.vouchers = [
-          //     {
-          //       id: 101,
-          //       brand: "Amazon",
-          //       title: "₹1,000 Prime Shopping Pass",
-          //       original_price: "1000.00",
-          //       sale_price: "820.00",
-          //       status: "AVAILABLE",
-          //     },
-          //     {
-          //       id: 102,
-          //       brand: "Steam",
-          //       title: "$20 Global Wallet Voucher",
-          //       original_price: "1650.00",
-          //       sale_price: "1399.00",
-          //       status: "AVAILABLE",
-          //     },
-          //     {
-          //       id: 103,
-          //       brand: "Netflix",
-          //       title: "Premium 4K UHD 3-Month Pass",
-          //       original_price: "1949.00",
-          //       sale_price: "1499.00",
-          //       status: "AVAILABLE",
-          //     },
-          //     {
-          //       id: 104,
-          //       brand: "Spotify",
-          //       title: "6-Month Individual Premium Code",
-          //       original_price: "719.00",
-          //       sale_price: "499.00",
-          //       status: "AVAILABLE",
-          //     },
-          //     {
-          //       id: 105,
-          //       brand: "Swiggy",
-          //       title: "₹500 Gourmet Food Voucher",
-          //       original_price: "500.00",
-          //       sale_price: "380.00",
-          //       status: "AVAILABLE",
-          //     },
-          //     {
-          //       id: 106,
-          //       brand: "Apple",
-          //       title: "₹2,000 App Store & iTunes Pass",
-          //       original_price: "2000.00",
-          //       sale_price: "1750.00",
-          //       status: "AVAILABLE",
-          //     },
-          //   ];
-          //   if (!silent) {
-          //     this.showToast("Sample passes loaded", "info");
-          //   }
-          //   this.refreshIcons();
-          //   this.observeScrollElements();
-          // },
 
           loadSampleVouchers(silent = false) {
             this.vouchers = [
@@ -3109,102 +3122,6 @@
             const pct = Math.round(((orig - sale) / orig) * 100);
             return `${pct}% OFF`;
           },
-
-          // async claimVoucher(voucher) {
-          //   if (!this.isAuthenticated) {
-          //     this.showToast("Sign in to claim voucher", "info");
-          //     this.loginModalOpen = true;
-          //     return;
-          //   }
-
-          //   if (
-          //     parseFloat(this.walletBalance) < parseFloat(voucher.sale_price)
-          //   ) {
-          //     if (this.isAdmin) {
-          //       this.showToast("Insufficient wallet balance", "error");
-          //       this.openAdminTopupModal();
-          //     } else {
-          //       this.showToast(
-          //         "Insufficient wallet balance. Contact an admin to upgrade your balance.",
-          //         "error",
-          //       );
-          //     }
-          //     return;
-          //   }
-
-          //   this.claimingVoucherId = voucher.id;
-
-          //   try {
-          //     const idempotencyKey =
-          //       "IDEM-" +
-          //       Math.random().toString(36).substring(2, 12) +
-          //       "-" +
-          //       Date.now();
-
-          //     const res = await fetch("/api/v1/orders/checkout/", {
-          //       method: "POST",
-          //       headers: {
-          //         "Content-Type": "application/json",
-          //         Authorization: `Bearer ${this.token}`,
-          //         "X-Idempotency-Key": idempotencyKey,
-          //       },
-          //       body: JSON.stringify({
-          //         voucher_id: voucher.id,
-          //         idempotency_key: idempotencyKey,
-          //       }),
-          //     });
-
-          //     const data = await res.json();
-
-          //     if (res.status === 429) {
-          //       const retryAfter = res.headers.get("Retry-After");
-          //       let waitTime = retryAfter
-          //         ? parseInt(retryAfter, 10)
-          //         : data.wait_seconds || null;
-
-          //       if (!waitTime && data.detail) {
-          //         const match = data.detail.match(/\d+/);
-          //         if (match) waitTime = parseInt(match[0], 10);
-          //       }
-
-          //       this.showThrottleModal(waitTime || 20);
-          //       this.showToast("Rate limit reached (429)", "error");
-          //       return;
-          //     }
-
-          //     if (!res.ok) {
-          //       this.showToast(
-          //         data.error || data.detail || "Voucher claim failed",
-          //         "error",
-          //       );
-          //       return;
-          //     }
-
-          //     this.claimedOrder = data;
-          //     this.realVoucherCode =
-          //       data.revealed_voucher_code || "VAULT-SEC-PASS";
-          //     this.walletBalance =
-          //       data.remaining_wallet_balance || this.walletBalance;
-          //     voucher.status = "CLAIMED";
-
-          //     this.triggerConfetti();
-          //     this.revealModalOpen = true;
-          //     this.hasCopied = false;
-          //     this.startMatrixScramble(this.realVoucherCode);
-
-          //     await this.fetchWallet();
-          //     await this.fetchMyOrders();
-          //     this.showToast("Voucher claimed", "success");
-          //   } catch (err) {
-          //     this.showToast(
-          //       err.message || "Checkout request failed. Please try again.",
-          //       "error",
-          //     );
-          //   } finally {
-          //     this.claimingVoucherId = null;
-          //     this.refreshIcons();
-          //   }
-          // },
 
           async claimVoucher(voucher) {
             if (voucher.is_demo) {
@@ -3333,6 +3250,7 @@
               this.refreshIcons();
             }
           },
+
           showThrottleModal(seconds = 20) {
             this.throttleSeconds = seconds;
             this.throttleModalOpen = true;
