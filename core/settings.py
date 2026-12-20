@@ -172,6 +172,20 @@ else:
         }
     }
 
+# ==========================================
+# CACHE CONFIGURATION (RATE LIMITING)
+# ==========================================
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "vouchervault-default-cache",
+    },
+    "throttle": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "vouchervault_throttle_cache",
+    },
+}
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
@@ -222,10 +236,11 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.UserRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "20/minute",
+        "anon": "30/minute",
         "user": "100/minute",
         "checkout": "3/minute",
-        "login": "5/minute",
+        "login": "3/minute",
+        "otp": "2/minute",
     },
     # Custom Exception Handler (For 429 Rate Limit Custom JSON Response)
     "EXCEPTION_HANDLER": "core.exceptions.custom_exception_handler",

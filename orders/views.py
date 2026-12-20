@@ -22,9 +22,43 @@ from vouchers.models import Voucher
 
 from .models import IdempotencyLog, Order, PhoneOTP, Wallet
 from .throttles import CheckoutRateThrottle
+from .throttles import CheckoutRateThrottle, LoginRateThrottle, OTPRateThrottle
 
 MAX_WALLET_BALANCE = Decimal("99999999.99")
-INITIAL_WALLET_BALANCE = Decimal("5000.00")
+INITIAL_WALLET_BALANCE = Decimal("1000.00")
+
+DEMO_VOUCHERS_CATALOG = {
+    101: {
+        "brand": "Amazon",
+        "title": "₹1,000 Prime Shopping Pass",
+        "sale_price": Decimal("820.00"),
+    },
+    102: {
+        "brand": "Steam",
+        "title": "$20 Global Wallet Voucher",
+        "sale_price": Decimal("1399.00"),
+    },
+    103: {
+        "brand": "Netflix",
+        "title": "Premium 4K UHD 3-Month Pass",
+        "sale_price": Decimal("1499.00"),
+    },
+    104: {
+        "brand": "Spotify",
+        "title": "6-Month Individual Premium Code",
+        "sale_price": Decimal("499.00"),
+    },
+    105: {
+        "brand": "Swiggy",
+        "title": "₹500 Gourmet Food Voucher",
+        "sale_price": Decimal("380.00"),
+    },
+    106: {
+        "brand": "Apple",
+        "title": "₹2,000 App Store & iTunes Pass",
+        "sale_price": Decimal("1750.00"),
+    },
+}
 
 
 # ==========================================
@@ -137,6 +171,7 @@ def send_real_sms(phone_number, otp_code):
 class SendPhoneOTPView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [OTPRateThrottle]
 
     def post(self, request):
         email_or_phone = request.data.get("email") or request.data.get("phone") or ""
@@ -196,6 +231,7 @@ class SendPhoneOTPView(APIView):
 class VerifyPhoneOTPView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [LoginRateThrottle]
 
     def post(self, request):
         try:
@@ -277,6 +313,7 @@ class VerifyPhoneOTPView(APIView):
 class SocialQuickEnrollView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [LoginRateThrottle]
 
     def post(self, request, provider):
         try:
@@ -314,6 +351,7 @@ class SocialQuickEnrollView(APIView):
 class StandardLoginView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [LoginRateThrottle]
 
     def post(self, request):
         username = str(request.data.get("username", "")).strip()
@@ -535,6 +573,122 @@ class MyOrdersHistoryView(APIView):
         return Response(history_data)
 
 
+# class VoucherCheckoutView(APIView):
+#     permission_classes = [IsAuthenticated]
+#     throttle_classes = [CheckoutRateThrottle]
+
+#     def post(self, request):
+#         voucher_id = request.data.get("voucher_id")
+#         idempotency_key = request.headers.get("X-Idempotency-Key") or request.data.get(
+#             "idempotency_key"
+#         )
+
+#         if not voucher_id:
+#             return Response(
+#                 {"error": "voucher_id is required."},
+#                 status=status.HTTP_400_BAD_REQUEST,
+#             )
+
+#         if idempotency_key:
+#             existing_log = IdempotencyLog.objects.filter(
+#                 idempotency_key=idempotency_key
+#             ).first()
+#             if existing_log:
+#                 return Response(
+#                     existing_log.response_body,
+#                     status=existing_log.status_code,
+#                 )
+
+#         try:
+#             with transaction.atomic():
+#                 voucher = (
+#                     Voucher.objects.select_for_update().filter(id=voucher_id).first()
+#                 )
+#                 if not voucher:
+#                     return Response(
+#                         {
+#                             "error": "Voucher not found in database. Please add AVAILABLE vouchers in Django Admin."
+#                         },
+#                         status=status.HTTP_404_NOT_FOUND,
+#                     )
+
+#                 if str(voucher.status).strip().upper() != "AVAILABLE":
+#                     return Response(
+#                         {"error": "Voucher is out of stock or already claimed."},
+#                         status=status.HTTP_409_CONFLICT,
+#                     )
+
+#                 wallet, _ = Wallet.objects.select_for_update().get_or_create(
+#                     user=request.user, defaults={"balance": INITIAL_WALLET_BALANCE}
+#                 )
+
+#                 if wallet.balance < voucher.sale_price:
+#                     return Response(
+#                         {
+#                             "error": "Insufficient wallet balance. Contact an admin to upgrade your balance.",
+#                             "current_balance": str(wallet.balance),
+#                             "voucher_price": str(voucher.sale_price),
+#                         },
+#                         status=status.HTTP_400_BAD_REQUEST,
+#                     )
+
+#                 wallet.balance -= voucher.sale_price
+#                 wallet.save()
+
+#                 plain_code = safe_decrypt_code(voucher.encrypted_code)
+
+#                 voucher.status = "CLAIMED"
+#                 voucher.claimed_by = request.user
+#                 voucher.claimed_at = timezone.now()
+#                 voucher.save()
+
+#                 generated_order_id = f"ORD-{uuid.uuid4().hex[:10].upper()}"
+#                 order = Order.objects.create(
+#                     order_id=generated_order_id,
+#                     user=request.user,
+#                     voucher=voucher,
+#                     amount_paid=voucher.sale_price,
+#                     status="COMPLETED",
+#                     idempotency_key=idempotency_key or str(uuid.uuid4()),
+#                 )
+
+#                 response_data = {
+#                     "order_id": order.order_id,
+#                     "status": "COMPLETED",
+#                     "payment_method": "In-App Fake Wallet",
+#                     "brand": voucher.brand,
+#                     "title": voucher.title,
+#                     "amount_paid": str(order.amount_paid),
+#                     "amount_deducted": str(voucher.sale_price),
+#                     "remaining_wallet_balance": str(wallet.balance),
+#                     "revealed_voucher_code": plain_code,
+#                     "claimed_at": voucher.claimed_at.isoformat(),
+#                     # "created_at": order.created_at.strftime("%d %b %Y, %I:%M %p"),
+#                     "created_at": format_ist_datetime(
+#                         voucher.claimed_at or order.created_at
+#                     ),
+#                 }
+
+#                 if idempotency_key:
+#                     IdempotencyLog.objects.create(
+#                         idempotency_key=idempotency_key,
+#                         user=request.user,
+#                         response_body=response_data,
+#                         status_code=status.HTTP_201_CREATED,
+#                     )
+
+#                 return Response(response_data, status=status.HTTP_201_CREATED)
+
+#         except Exception as e:
+#             error_message = (
+#                 f"{type(e).__name__}: {str(e)}" if str(e) else type(e).__name__
+#             )
+#             return Response(
+#                 {"error": f"Transaction failed: {error_message}"},
+#                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+#             )
+
+
 class VoucherCheckoutView(APIView):
     permission_classes = [IsAuthenticated]
     throttle_classes = [CheckoutRateThrottle]
@@ -543,6 +697,12 @@ class VoucherCheckoutView(APIView):
         voucher_id = request.data.get("voucher_id")
         idempotency_key = request.headers.get("X-Idempotency-Key") or request.data.get(
             "idempotency_key"
+        )
+        raw_is_demo = request.data.get("is_demo", False)
+        is_demo = (
+            raw_is_demo.strip().lower() == "true"
+            if isinstance(raw_is_demo, str)
+            else bool(raw_is_demo)
         )
 
         if not voucher_id:
@@ -561,6 +721,92 @@ class VoucherCheckoutView(APIView):
                     status=existing_log.status_code,
                 )
 
+        # Demo Passes Server-Backed Wallet Debit Flow
+        if is_demo:
+            try:
+                demo_id = int(voucher_id)
+            except (TypeError, ValueError):
+                return Response(
+                    {"error": "Invalid demo voucher_id."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            demo_item = DEMO_VOUCHERS_CATALOG.get(demo_id)
+            if not demo_item:
+                return Response(
+                    {"error": "Demo pass not found."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+            sale_price = demo_item["sale_price"]
+            brand = demo_item["brand"]
+            title = demo_item["title"]
+
+            try:
+                with transaction.atomic():
+                    wallet, _ = Wallet.objects.select_for_update().get_or_create(
+                        user=request.user, defaults={"balance": INITIAL_WALLET_BALANCE}
+                    )
+
+                    if wallet.balance < sale_price:
+                        return Response(
+                            {
+                                "error": "Insufficient wallet balance. Contact an admin to upgrade your balance.",
+                                "current_balance": str(wallet.balance),
+                                "voucher_price": str(sale_price),
+                            },
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
+
+                    wallet.balance = (wallet.balance - sale_price).quantize(
+                        Decimal("0.01")
+                    )
+                    wallet.save()
+
+                    brand_prefix = (
+                        "".join(ch for ch in brand if ch.isalnum())
+                        .upper()[:4]
+                        .ljust(4, "X")
+                    )
+                    demo_code = f"{brand_prefix}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}"
+                    now = timezone.now()
+                    generated_order_id = f"VV-{uuid.uuid4().hex[:8].upper()}"
+
+                    response_data = {
+                        "order_id": generated_order_id,
+                        "status": "COMPLETED",
+                        "payment_method": "In-App Fake Wallet",
+                        "brand": brand,
+                        "title": title,
+                        "amount_paid": str(sale_price),
+                        "amount_deducted": str(sale_price),
+                        "remaining_wallet_balance": str(wallet.balance),
+                        "revealed_voucher_code": demo_code,
+                        "claimed_at": now.isoformat(),
+                        "created_at": format_ist_datetime(now),
+                        "is_demo": True,
+                    }
+
+                    if idempotency_key:
+                        IdempotencyLog.objects.create(
+                            idempotency_key=idempotency_key,
+                            user=request.user,
+                            response_body=response_data,
+                            status_code=status.HTTP_201_CREATED,
+                        )
+
+                    return Response(response_data, status=status.HTTP_201_CREATED)
+
+            except Exception as e:
+                error_message = (
+                    f"{type(e).__name__}: {str(e)}" if str(e) else type(e).__name__
+                )
+                return Response(
+                    {"error": f"Transaction failed: {error_message}"},
+                    status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                )
+
+        # Live Database Voucher Checkout Flow
         try:
             with transaction.atomic():
                 voucher = (
@@ -594,7 +840,9 @@ class VoucherCheckoutView(APIView):
                         status=status.HTTP_400_BAD_REQUEST,
                     )
 
-                wallet.balance -= voucher.sale_price
+                wallet.balance = (wallet.balance - voucher.sale_price).quantize(
+                    Decimal("0.01")
+                )
                 wallet.save()
 
                 plain_code = safe_decrypt_code(voucher.encrypted_code)
@@ -625,7 +873,6 @@ class VoucherCheckoutView(APIView):
                     "remaining_wallet_balance": str(wallet.balance),
                     "revealed_voucher_code": plain_code,
                     "claimed_at": voucher.claimed_at.isoformat(),
-                    # "created_at": order.created_at.strftime("%d %b %Y, %I:%M %p"),
                     "created_at": format_ist_datetime(
                         voucher.claimed_at or order.created_at
                     ),

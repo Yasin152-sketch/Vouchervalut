@@ -181,11 +181,62 @@
       .ticket-notch-right {
         right: -26px;
       }
+
+      @keyframes vvThrottlePulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.45;
+          transform: scale(0.85);
+        }
+      }
+
+      .vv-throttle-dot-pulse {
+        animation: vvThrottlePulse 1.2s infinite;
+      }
+
+      ::selection {
+        background-color: #1e2230;
+        color: #ffffff;
+      }
+
+      /* Primary Button matched to #0F1117 Obsidian Vault Theme */
+      .vv-btn-theme {
+        background-color: #0f1117;
+        color: #f4f4f5;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-top: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.45),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+
+      .vv-btn-theme:hover:not(:disabled) {
+        background-color: #161922;
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+
+      .vv-btn-theme:active:not(:disabled) {
+        background-color: #1e2230;
+      }
+
+      .vv-btn-theme:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .vv-input:focus {
+        border-color: rgba(255, 255, 255, 0.28);
+      }
     </style>
   </head>
 
   <body
-    class="bg-vault-950 text-zinc-100 font-sans min-h-screen relative overflow-x-hidden selection:bg-vault-accent selection:text-white antialiased"
+    class="bg-vault-950 text-zinc-100 font-sans min-h-screen relative overflow-x-hidden antialiased"
     x-data="voucherVaultApp()"
     x-init="init()"
   >
@@ -301,7 +352,7 @@
             class="w-1.5 h-1.5 rounded-sm flex-shrink-0"
             :class="{
               'bg-emerald-400': t.type === 'success',
-              'bg-vault-accent': t.type === 'info',
+              'bg-white': t.type === 'info',
               'bg-rose-400': t.type === 'error'
             }"
           ></span>
@@ -345,7 +396,7 @@
             x-cloak
             @click.stop="toggleDemoMode()"
             title="Technical Demo Mode Active (Tap to hide)"
-            class="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-vault-accent/15 text-indigo-300 border border-vault-accent/40 hover:bg-vault-accent/25 transition-colors shrink-0 whitespace-nowrap"
+            class="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-1.5 py-0.5 rounded vv-btn-theme transition-colors shrink-0 whitespace-nowrap"
           >
             <span>DEMO</span>
           </button>
@@ -466,7 +517,7 @@
             <button
               type="button"
               @click="loginModalOpen = true"
-              class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg bg-vault-accent hover:bg-vault-accentHover text-white font-medium text-xs transition-colors duration-150 whitespace-nowrap shrink-0"
+              class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg vv-btn-theme font-medium text-xs transition-colors duration-150 whitespace-nowrap shrink-0"
             >
               <i data-lucide="key-round" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Sign in</span>
@@ -530,7 +581,7 @@
             <div
               class="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 bg-vault-900 border border-white/[0.07] px-2.5 py-1 rounded"
             >
-              <span class="w-1.5 h-1.5 rounded-sm bg-vault-accent"></span>
+              <span class="w-1.5 h-1.5 rounded-sm bg-emerald-400"></span>
               <span x-show="!isDemoMode"
                 >Bank-Grade AES-256 Encrypted Digital Vouchers</span
               >
@@ -578,13 +629,13 @@
                   type="text"
                   x-model="searchQuery"
                   placeholder="Filter by brand or voucher title..."
-                  class="w-full bg-vault-900 border border-white/[0.08] rounded-lg pl-9 pr-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-vault-accent transition-colors duration-150"
+                  class="w-full bg-vault-900 border border-white/[0.08] rounded-lg pl-9 pr-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none vv-input transition-colors duration-150"
                 />
               </div>
 
               <select
                 x-model="selectedBrand"
-                class="bg-vault-900 border border-white/[0.08] rounded-lg px-3.5 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-vault-accent transition-colors duration-150"
+                class="bg-vault-900 border border-white/[0.08] rounded-lg px-3.5 py-2.5 text-xs text-zinc-100 focus:outline-none vv-input transition-colors duration-150"
               >
                 <option value="ALL">All Brands</option>
                 <template x-for="b in uniqueBrands" :key="b">
@@ -652,7 +703,7 @@
                     <span class="text-zinc-100 flex items-center gap-1.5">
                       <span
                         class="w-1.5 h-1.5 rounded-sm"
-                        :class="isAuthenticated ? 'bg-vault-accent' : 'bg-zinc-500'"
+                        :class="isAuthenticated ? 'bg-emerald-400' : 'bg-zinc-500'"
                       ></span>
                       <span
                         x-text="isAuthenticated ? (isAdmin ? 'Admin Session' : 'Authenticated') : 'Guest Mode'"
@@ -774,7 +825,7 @@
           <div class="flex items-center justify-center gap-2.5 mt-5">
             <button
               @click="searchQuery = ''; selectedBrand = 'ALL'; loadSampleVouchers()"
-              class="px-3.5 py-2 bg-vault-accent hover:bg-vault-accentHover text-white text-xs font-medium rounded-lg transition-colors duration-150"
+              class="px-3.5 py-2 vv-btn-theme text-xs font-medium rounded-lg transition-colors duration-150"
             >
               Load sample passes
             </button>
@@ -856,7 +907,7 @@
                   <span class="flex items-center gap-1.5">
                     <span
                       class="w-1.5 h-1.5 rounded-sm"
-                      :class="voucher.status === 'CLAIMED' ? 'bg-zinc-500' : 'bg-vault-accent'"
+                      :class="voucher.status === 'CLAIMED' ? 'bg-zinc-500' : 'bg-emerald-400'"
                     ></span>
                     <span
                       :class="voucher.status === 'CLAIMED' ? 'text-zinc-500' : 'text-zinc-100'"
@@ -872,7 +923,7 @@
                 class="mt-4 w-full py-2.5 px-4 rounded-lg font-medium text-xs transition-colors duration-150 flex items-center justify-center gap-2"
                 :class="voucher.status === 'CLAIMED'
                         ? 'bg-vault-950 text-zinc-500 cursor-not-allowed border border-white/[0.05]'
-                        : 'bg-vault-accent hover:bg-vault-accentHover text-white'"
+                        : 'vv-btn-theme'"
               >
                 <template x-if="claimingVoucherId === voucher.id">
                   <div class="flex items-center gap-2">
@@ -1215,7 +1266,7 @@
                   >
                   <select
                     x-model="targetWalletUsername"
-                    class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-zinc-100 font-mono focus:outline-none focus:border-vault-accent"
+                    class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-zinc-100 font-mono focus:outline-none vv-input"
                   >
                     <template x-for="u in managedWallets" :key="u.user_id">
                       <option
@@ -1233,7 +1284,7 @@
                   <button
                     type="button"
                     @click="walletAction = 'add'"
-                    :class="walletAction === 'add' ? 'bg-vault-accent text-white font-semibold' : 'text-zinc-400 hover:text-zinc-100'"
+                    :class="walletAction === 'add' ? 'vv-btn-theme font-semibold' : 'text-zinc-400 hover:text-zinc-100'"
                     class="py-1.5 rounded-md transition-colors"
                   >
                     + Upgrade (Add)
@@ -1241,7 +1292,7 @@
                   <button
                     type="button"
                     @click="walletAction = 'set'"
-                    :class="walletAction === 'set' ? 'bg-vault-accent text-white font-semibold' : 'text-zinc-400 hover:text-zinc-100'"
+                    :class="walletAction === 'set' ? 'vv-btn-theme font-semibold' : 'text-zinc-400 hover:text-zinc-100'"
                     class="py-1.5 rounded-md transition-colors"
                   >
                     = Edit (Set Exact)
@@ -1255,7 +1306,7 @@
                   <button
                     type="button"
                     @click="topupAmount = 500"
-                    :class="Number(topupAmount) === 500 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400 hover:text-zinc-100'"
+                    :class="Number(topupAmount) === 500 ? 'bg-vault-850 border-white/20 text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400 hover:text-zinc-100'"
                     class="py-2 rounded-lg font-medium border transition-colors duration-150"
                   >
                     ₹500
@@ -1263,7 +1314,7 @@
                   <button
                     type="button"
                     @click="topupAmount = 1000"
-                    :class="Number(topupAmount) === 1000 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400 hover:text-zinc-100'"
+                    :class="Number(topupAmount) === 1000 ? 'bg-vault-850 border-white/20 text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400 hover:text-zinc-100'"
                     class="py-2 rounded-lg font-medium border transition-colors duration-150"
                   >
                     ₹1,000
@@ -1271,7 +1322,7 @@
                   <button
                     type="button"
                     @click="topupAmount = 5000"
-                    :class="Number(topupAmount) === 5000 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400 hover:text-zinc-100'"
+                    :class="Number(topupAmount) === 5000 ? 'bg-vault-850 border-white/20 text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400 hover:text-zinc-100'"
                     class="py-2 rounded-lg font-medium border transition-colors duration-150"
                   >
                     ₹5,000
@@ -1289,7 +1340,7 @@
                     x-model="topupAmount"
                     :min="walletAction === 'set' ? 0 : 1"
                     step="0.01"
-                    class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-zinc-100 font-mono tabular-nums focus:outline-none focus:border-vault-accent transition-colors duration-150"
+                    class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-zinc-100 font-mono tabular-nums focus:outline-none vv-input transition-colors duration-150"
                   />
                 </div>
               </div>
@@ -1297,7 +1348,7 @@
               <button
                 @click="submitTopup()"
                 :disabled="isToppingUp"
-                class="w-full py-2.5 rounded-lg bg-vault-accent hover:bg-vault-accentHover text-white font-medium text-xs transition-colors duration-150 flex items-center justify-center gap-2 tabular-nums"
+                class="w-full py-2.5 rounded-lg vv-btn-theme font-medium text-xs transition-colors duration-150 flex items-center justify-center gap-2 tabular-nums"
               >
                 <i
                   data-lucide="loader-2"
@@ -1332,7 +1383,7 @@
               <template x-if="!isAuthenticated">
                 <button
                   @click="loginModalOpen = true"
-                  class="mt-2 px-4 py-2 bg-vault-accent hover:bg-vault-accentHover text-white text-xs font-medium rounded-lg transition-colors"
+                  class="mt-2 px-4 py-2 vv-btn-theme text-xs font-medium rounded-lg transition-colors"
                 >
                   Sign in to view wallet
                 </button>
@@ -1388,7 +1439,7 @@
           </p>
           <button
             @click="loginModalOpen = true"
-            class="px-4 py-2 bg-vault-accent hover:bg-vault-accentHover text-white text-xs font-medium rounded-lg transition-colors duration-150"
+            class="px-4 py-2 vv-btn-theme text-xs font-medium rounded-lg transition-colors duration-150"
           >
             Sign in
           </button>
@@ -1405,7 +1456,7 @@
           </p>
           <button
             @click="switchTab('marketplace')"
-            class="px-4 py-2 bg-vault-accent hover:bg-vault-accentHover text-white text-xs font-medium rounded-lg transition-colors duration-150"
+            class="px-4 py-2 vv-btn-theme text-xs font-medium rounded-lg transition-colors duration-150"
           >
             Browse exchange
           </button>
@@ -1518,7 +1569,7 @@
 
           <button
             @click="checkHealthEndpoint()"
-            class="mt-5 w-full py-2 rounded-lg bg-vault-accent hover:bg-vault-accentHover text-white text-xs font-medium transition-colors duration-150"
+            class="mt-5 w-full py-2 rounded-lg vv-btn-theme text-xs font-medium transition-colors duration-150"
           >
             Execute health probe
           </button>
@@ -1710,7 +1761,7 @@
           <button
             type="button"
             @click="authTab = 'password'; loginError = ''"
-            :class="authTab === 'password' ? 'bg-vault-accent text-white font-semibold' : 'text-zinc-400 hover:text-zinc-200'"
+            :class="authTab === 'password' ? 'vv-btn-theme font-semibold' : 'text-zinc-400 hover:text-zinc-200'"
             class="py-1.5 px-3 rounded-lg transition text-center flex items-center justify-center gap-1.5"
           >
             <i data-lucide="key" class="w-3.5 h-3.5"></i>
@@ -1720,7 +1771,7 @@
           <button
             type="button"
             @click="authTab = 'otp'; loginError = ''; authStep = 'phone'"
-            :class="authTab === 'otp' ? 'bg-vault-accent text-white font-semibold' : 'text-zinc-400 hover:text-zinc-200'"
+            :class="authTab === 'otp' ? 'vv-btn-theme font-semibold' : 'text-zinc-400 hover:text-zinc-200'"
             class="py-1.5 px-3 rounded-lg transition text-center flex items-center justify-center gap-1.5"
           >
             <i data-lucide="mail" class="w-3.5 h-3.5"></i>
@@ -1741,7 +1792,7 @@
                 x-model="loginForm.username"
                 required
                 placeholder="e.g. admin"
-                class="w-full bg-vault-950 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 font-mono focus:outline-none focus:border-vault-accent"
+                class="w-full bg-vault-950 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 font-mono focus:outline-none vv-input"
               />
             </div>
 
@@ -1755,7 +1806,7 @@
                 x-model="loginForm.password"
                 required
                 placeholder="••••••••"
-                class="w-full bg-vault-950 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 font-mono focus:outline-none focus:border-vault-accent"
+                class="w-full bg-vault-950 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 font-mono focus:outline-none vv-input"
               />
             </div>
 
@@ -1768,7 +1819,7 @@
             <button
               type="submit"
               :disabled="isLoggingIn"
-              class="w-full py-2.5 rounded-xl bg-vault-accent hover:bg-vault-accentHover text-white font-medium text-xs transition flex items-center justify-center gap-2"
+              class="w-full py-2.5 rounded-xl vv-btn-theme font-medium text-xs transition flex items-center justify-center gap-2"
             >
               <i
                 data-lucide="loader-2"
@@ -1799,7 +1850,7 @@
                   x-model="userPhoneNumber"
                   required
                   placeholder="name@example.com"
-                  class="w-full bg-vault-950 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 font-mono focus:outline-none focus:border-vault-accent"
+                  class="w-full bg-vault-950 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 font-mono focus:outline-none vv-input"
                 />
               </div>
 
@@ -1812,7 +1863,7 @@
               <button
                 type="submit"
                 :disabled="isSendingOtp"
-                class="w-full py-2.5 rounded-xl bg-vault-accent hover:bg-vault-accentHover text-white font-medium text-xs transition flex items-center justify-center gap-2"
+                class="w-full py-2.5 rounded-xl vv-btn-theme font-medium text-xs transition flex items-center justify-center gap-2"
               >
                 <i
                   data-lucide="loader-2"
@@ -1927,7 +1978,7 @@
           <label class="block text-xs text-zinc-400 mb-1">Target User</label>
           <select
             x-model="targetWalletUsername"
-            class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-zinc-100 font-mono focus:outline-none focus:border-vault-accent"
+            class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-zinc-100 font-mono focus:outline-none vv-input"
           >
             <template x-for="u in managedWallets" :key="u.user_id">
               <option
@@ -1944,7 +1995,7 @@
           <button
             type="button"
             @click="walletAction = 'add'"
-            :class="walletAction === 'add' ? 'bg-vault-accent text-white font-semibold' : 'text-zinc-400'"
+            :class="walletAction === 'add' ? 'vv-btn-theme font-semibold' : 'text-zinc-400'"
             class="py-1.5 rounded-md transition-colors"
           >
             + Upgrade
@@ -1952,7 +2003,7 @@
           <button
             type="button"
             @click="walletAction = 'set'"
-            :class="walletAction === 'set' ? 'bg-vault-accent text-white font-semibold' : 'text-zinc-400'"
+            :class="walletAction === 'set' ? 'vv-btn-theme font-semibold' : 'text-zinc-400'"
             class="py-1.5 rounded-md transition-colors"
           >
             = Set Exact
@@ -1963,7 +2014,7 @@
           <button
             type="button"
             @click="topupAmount = 500"
-            :class="Number(topupAmount) === 500 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400'"
+            :class="Number(topupAmount) === 500 ? 'bg-vault-850 border-white/20 text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400'"
             class="py-1.5 rounded-lg border transition-colors duration-150"
           >
             ₹500
@@ -1971,7 +2022,7 @@
           <button
             type="button"
             @click="topupAmount = 1000"
-            :class="Number(topupAmount) === 1000 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400'"
+            :class="Number(topupAmount) === 1000 ? 'bg-vault-850 border-white/20 text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400'"
             class="py-1.5 rounded-lg border transition-colors duration-150"
           >
             ₹1,000
@@ -1979,7 +2030,7 @@
           <button
             type="button"
             @click="topupAmount = 5000"
-            :class="Number(topupAmount) === 5000 ? 'bg-vault-850 border-vault-accent text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400'"
+            :class="Number(topupAmount) === 5000 ? 'bg-vault-850 border-white/20 text-zinc-100' : 'bg-vault-950 border-white/[0.08] text-zinc-400'"
             class="py-1.5 rounded-lg border transition-colors duration-150"
           >
             ₹5,000
@@ -1997,14 +2048,14 @@
             x-model="topupAmount"
             :min="walletAction === 'set' ? 0 : 1"
             step="0.01"
-            class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-zinc-100 font-mono tabular-nums focus:outline-none focus:border-vault-accent transition-colors duration-150"
+            class="w-full bg-vault-950 border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-zinc-100 font-mono tabular-nums focus:outline-none vv-input transition-colors duration-150"
           />
         </div>
 
         <button
           @click="submitTopup()"
           :disabled="isToppingUp"
-          class="w-full py-2 rounded-lg bg-vault-accent hover:bg-vault-accentHover text-white font-medium text-xs transition-colors duration-150 flex items-center justify-center gap-2 tabular-nums"
+          class="w-full py-2 rounded-lg vv-btn-theme font-medium text-xs transition-colors duration-150 flex items-center justify-center gap-2 tabular-nums"
         >
           <i
             data-lucide="loader-2"
@@ -2104,42 +2155,94 @@
     <div
       x-show="throttleModalOpen"
       x-cloak
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80"
+      @click.self="closeThrottleModal()"
+      role="alertdialog"
+      aria-modal="true"
+      style="z-index: 100"
+      class="fixed inset-0 flex items-center justify-center p-4 bg-vault-950/80 backdrop-blur-md"
     >
       <div
-        class="designer-card rounded-xl max-w-sm w-full p-6 border-white/20 text-center"
-        @click.away="closeThrottleModal()"
+        class="designer-card rounded-2xl max-w-sm w-full p-6 text-center relative border border-white/10 shadow-2xl overflow-hidden"
       >
-        <span class="text-xs font-mono text-zinc-400">
-          HTTP 429 • Rate Limit Exceeded
-        </span>
-
-        <h3 class="text-base font-bold text-zinc-100 mt-1">
-          Too many checkout requests
-        </h3>
-        <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
-          You have reached the limit of 3 checkout requests per minute. Please
-          wait for the cooldown to finish.
-        </p>
+        <button
+          type="button"
+          @click="closeThrottleModal()"
+          aria-label="Close rate limit modal"
+          class="absolute top-4 right-4 text-zinc-500 hover:text-zinc-100 transition-colors"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
 
         <div
-          class="my-4 p-3.5 rounded-lg bg-vault-950 border border-white/[0.06] font-mono tabular-nums"
+          class="w-10 h-10 rounded-xl bg-vault-900 border border-white/10 flex items-center justify-center mx-auto mb-3"
+        >
+          <span x-show="throttleSeconds > 0" class="inline-flex text-zinc-100">
+            <i data-lucide="gauge" class="w-5 h-5"></i>
+          </span>
+          <span
+            x-show="throttleSeconds <= 0"
+            class="inline-flex text-emerald-400"
+          >
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </span>
+        </div>
+
+        <div
+          class="inline-flex items-center gap-2 text-[11px] font-mono text-zinc-400 bg-vault-900 border border-white/[0.07] px-2.5 py-1 rounded mb-3"
         >
           <span
-            class="text-[10px] text-zinc-500 uppercase block mb-0.5 font-sans"
+            class="w-1.5 h-1.5 rounded-sm"
+            :class="throttleSeconds > 0 ? 'bg-white vv-throttle-dot-pulse' : 'bg-emerald-400'"
+          ></span>
+          <span
+            x-text="throttleSeconds > 0 ? 'HTTP 429 • RATE LIMITING ON' : 'COOLDOWN COMPLETE'"
+          ></span>
+        </div>
+
+        <h3
+          class="text-base font-bold text-zinc-100 tracking-tight"
+          x-text="throttleSeconds > 0 ? throttleTitle : 'Rate Limit Cleared!'"
+        ></h3>
+
+        <p
+          class="text-xs text-zinc-400 mt-1.5 leading-relaxed"
+          x-text="throttleSeconds > 0 ? throttleMessage : 'Cooldown complete! You can try again now.'"
+        ></p>
+
+        <div
+          class="my-4 p-4 rounded-xl bg-vault-950 border border-white/[0.07] font-mono tabular-nums"
+        >
+          <span class="text-[10px] text-zinc-500 uppercase block mb-1 font-sans"
             >Retry available in</span
           >
           <div
-            class="text-2xl font-bold text-zinc-100"
-            x-text="throttleSeconds > 0 ? (throttleSeconds + 's') : 'Ready'"
+            class="text-3xl font-bold tracking-wider"
+            :class="throttleSeconds > 0 ? 'text-zinc-100' : 'text-emerald-400'"
+            x-text="throttleSeconds > 0 ? formatThrottleTime(throttleSeconds) : 'Ready'"
           ></div>
+
+          <div
+            class="mt-3 w-full overflow-hidden"
+            style="
+              height: 5px;
+              border-radius: 9999px;
+              background: rgba(255, 255, 255, 0.07);
+            "
+          >
+            <div
+              class="h-full"
+              :style="'width: ' + throttleProgress + '%; transition: width 1s linear; background: ' + (throttleSeconds > 0 ? 'linear-gradient(90deg, #3f3f46, #d4d4d8)' : '#10b981') + ';'"
+            ></div>
+          </div>
         </div>
 
         <button
+          type="button"
           @click="closeThrottleModal()"
-          class="w-full py-2 rounded-lg bg-vault-850 hover:bg-vault-800 text-zinc-100 font-medium text-xs border border-white/10 transition-colors duration-150"
+          :class="throttleSeconds > 0 ? 'bg-vault-850 hover:bg-vault-800 text-zinc-100 border-white/10' : 'vv-btn-theme'"
+          class="w-full py-2.5 rounded-xl font-medium text-xs border transition-colors duration-150"
         >
-          Dismiss
+          <span x-text="throttleSeconds > 0 ? 'Dismiss' : 'Continue'"></span>
         </button>
       </div>
     </div>
@@ -2164,7 +2267,7 @@
         </button>
 
         <div
-          class="w-10 h-10 rounded-xl bg-vault-900 border border-white/10 flex items-center justify-center mx-auto mb-3 text-indigo-400"
+          class="w-10 h-10 rounded-xl bg-vault-900 border border-white/10 flex items-center justify-center mx-auto mb-3 text-zinc-100"
         >
           <i data-lucide="shield-check" class="w-5 h-5"></i>
         </div>
@@ -2212,7 +2315,7 @@
         <button
           @click="confirmQrPayment()"
           :disabled="isVerifyingQr"
-          class="w-full py-2.5 px-4 rounded-xl bg-vault-accent hover:bg-vault-accentHover text-white font-medium text-xs transition flex items-center justify-center gap-2 tabular-nums shadow-sm"
+          class="w-full py-2.5 px-4 rounded-xl vv-btn-theme font-medium text-xs transition flex items-center justify-center gap-2 tabular-nums shadow-sm"
         >
           <i
             data-lucide="loader-2"
@@ -2283,8 +2386,13 @@
 
           // Rate Limit & Throttle state
           throttleModalOpen: false,
-          throttleSeconds: 20,
+          throttleTitle: "Your Rate Limiting is ON!",
+          throttleMessage:
+            "Too many requests detected. Please wait for the timer to finish.",
+          throttleSeconds: 60,
+          throttleTotalSeconds: 60,
           throttleInterval: null,
+          demoClaimTimestamps: [],
 
           // Dynamic QR Checkout State
           qrModalOpen: false,
@@ -2334,6 +2442,16 @@
               }
             });
 
+            // Global Rate-Limit Event Listener (HTTP 429)
+            window.addEventListener("vv-rate-limited", (e) => {
+              const detail = e.detail || {};
+              this.showThrottleModal(
+                detail.waitSeconds || 60,
+                detail.message ||
+                  "Your rate limiting is ON! Too many requests detected.",
+              );
+            });
+
             if (urlParams.get("access") && urlParams.get("username")) {
               this.token = urlParams.get("access");
               this.refreshToken = urlParams.get("refresh") || "";
@@ -2373,6 +2491,7 @@
               this.isAuthenticated = true;
               this.walletBalance =
                 localStorage.getItem("vv_wallet_balance") || "0.00";
+              this.myOrders = this.loadSavedDemoOrders();
               Promise.all([this.fetchWallet(), this.fetchMyOrders()]);
             }
 
@@ -2850,6 +2969,7 @@
             try {
               const res = await fetch("/api/v1/orders/wallet/", {
                 headers: { Authorization: `Bearer ${this.token}` },
+                cache: "no-store",
               });
               if (res.status === 401) {
                 this.logout();
@@ -3014,12 +3134,45 @@
             }
           },
 
+          getDemoOrdersStorageKey() {
+            const userKey = (this.username || "").trim().toLowerCase();
+            return userKey ? `vv_demo_orders_${userKey}` : null;
+          },
+
+          loadSavedDemoOrders() {
+            const key = this.getDemoOrdersStorageKey();
+            if (!key) return [];
+            try {
+              const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+              return Array.isArray(parsed) ? parsed : [];
+            } catch {
+              localStorage.removeItem(key);
+              return [];
+            }
+          },
+
+          saveDemoOrder(order) {
+            const key = this.getDemoOrdersStorageKey();
+            if (!key || !order || !order.order_id) return;
+            try {
+              const existing = this.loadSavedDemoOrders();
+              const filtered = existing.filter(
+                (o) => o.order_id !== order.order_id,
+              );
+              filtered.unshift({ ...order, is_demo: true });
+              localStorage.setItem(key, JSON.stringify(filtered.slice(0, 50)));
+            } catch (e) {
+              console.warn("Unable to save demo order locally:", e);
+            }
+          },
+
           async fetchMyOrders(manual = false) {
             if (!this.token) return;
             this.isLoadingOrders = true;
             try {
               const res = await fetch("/api/v1/orders/my-orders/", {
                 headers: { Authorization: `Bearer ${this.token}` },
+                cache: "no-store",
               });
               if (res.status === 401) {
                 this.logout();
@@ -3030,8 +3183,19 @@
                 const serverOrders = Array.isArray(data)
                   ? data
                   : data.results || [];
-                const demoOrders = this.myOrders.filter((o) => o.is_demo);
-                this.myOrders = [...demoOrders, ...serverOrders];
+                const serverIds = new Set(serverOrders.map((o) => o.order_id));
+
+                const savedDemoOrders = this.loadSavedDemoOrders();
+                const memoryDemoOrders = this.myOrders.filter((o) => o.is_demo);
+
+                const mergedDemoMap = new Map();
+                [...memoryDemoOrders, ...savedDemoOrders].forEach((ord) => {
+                  if (ord && ord.order_id && !serverIds.has(ord.order_id)) {
+                    mergedDemoMap.set(ord.order_id, ord);
+                  }
+                });
+
+                this.myOrders = [...mergedDemoMap.values(), ...serverOrders];
                 if (manual) {
                   this.showToast("Vault refreshed", "info");
                 }
@@ -3189,77 +3353,7 @@
 
             this.claimingVoucherId = voucher.id;
 
-            // Instant client-side claim flow for Demo Passes
-            if (voucher.is_demo) {
-              try {
-                const remainingBalance = Math.max(
-                  0,
-                  parseFloat(this.walletBalance || 0) -
-                    parseFloat(voucher.sale_price || 0),
-                ).toFixed(2);
-
-                const brandPrefix = (voucher.brand || "VLT")
-                  .replace(/[^A-Za-z0-9]/g, "")
-                  .toUpperCase()
-                  .slice(0, 4)
-                  .padEnd(4, "X");
-
-                const randomBlock = () =>
-                  Math.random()
-                    .toString(36)
-                    .substring(2, 6)
-                    .toUpperCase()
-                    .padEnd(4, "9");
-
-                const demoCode = `${brandPrefix}-${randomBlock()}-${randomBlock()}`;
-                const demoOrderId = `VV-${Date.now().toString().slice(-6)}${Math.floor(10 + Math.random() * 89)}`;
-                const timestamp = new Date().toLocaleString("en-IN", {
-                  day: "2-digit",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                });
-
-                const demoOrder = {
-                  order_id: demoOrderId,
-                  brand: voucher.brand,
-                  title: voucher.title,
-                  amount_paid: voucher.sale_price,
-                  amount_deducted: voucher.sale_price,
-                  remaining_wallet_balance: remainingBalance,
-                  status: "COMPLETED",
-                  revealed_voucher_code: demoCode,
-                  created_at: timestamp,
-                  is_demo: true,
-                };
-
-                this.claimedOrder = demoOrder;
-                this.realVoucherCode = demoCode;
-                this.walletBalance = remainingBalance;
-                voucher.status = "CLAIMED";
-
-                if (
-                  !this.myOrders.some((o) => o.order_id === demoOrder.order_id)
-                ) {
-                  this.myOrders.unshift(demoOrder);
-                }
-
-                this.triggerConfetti();
-                this.revealModalOpen = true;
-                this.hasCopied = false;
-                this.startMatrixScramble(this.realVoucherCode);
-                this.showToast(
-                  "Voucher claimed & saved to Decrypted Vault",
-                  "success",
-                );
-              } finally {
-                this.claimingVoucherId = null;
-                this.refreshIcons();
-              }
-              return;
-            }
-
-            // Live Database Voucher Checkout Flow
+            // Unified Server-Backed Checkout Flow (Live & Demo Passes)
             try {
               const idempotencyKey =
                 "IDEM-" +
@@ -3277,26 +3371,21 @@
                 body: JSON.stringify({
                   voucher_id: voucher.id,
                   idempotency_key: idempotencyKey,
+                  is_demo: Boolean(voucher.is_demo),
                 }),
               });
 
-              const data = await res.json();
-
               if (res.status === 429) {
-                const retryAfter = res.headers.get("Retry-After");
-                let waitTime = retryAfter
-                  ? parseInt(retryAfter, 10)
-                  : data.wait_seconds || null;
-
-                if (!waitTime && data.detail) {
-                  const match = data.detail.match(/\d+/);
-                  if (match) waitTime = parseInt(match[0], 10);
-                }
-
-                this.showThrottleModal(waitTime || 20);
-                this.showToast("Rate limit reached (429)", "error");
                 return;
               }
+
+              if (res.status === 401) {
+                this.logout();
+                this.loginModalOpen = true;
+                return;
+              }
+
+              const data = await res.json();
 
               if (!res.ok) {
                 this.showToast(
@@ -3318,22 +3407,33 @@
                 revealed_voucher_code:
                   data.revealed_voucher_code || "VAULT-SEC-PASS",
                 created_at: data.created_at || "Just now",
+                is_demo: Boolean(voucher.is_demo || data.is_demo),
               };
 
               this.claimedOrder = data;
               this.realVoucherCode = confirmedOrder.revealed_voucher_code;
-              this.walletBalance =
-                data.remaining_wallet_balance || this.walletBalance;
-              localStorage.setItem("vv_wallet_balance", this.walletBalance);
+              if (
+                data.remaining_wallet_balance !== undefined &&
+                data.remaining_wallet_balance !== null
+              ) {
+                this.walletBalance = String(data.remaining_wallet_balance);
+                localStorage.setItem("vv_wallet_balance", this.walletBalance);
+              }
               voucher.status = "CLAIMED";
 
-              // Keep SWR voucher cache in sync
-              const liveVouchers = this.vouchers.filter((v) => !v.is_demo);
-              if (liveVouchers.length > 0) {
-                localStorage.setItem(
-                  "vv_vouchers_cache",
-                  JSON.stringify(liveVouchers),
-                );
+              // Keep SWR voucher cache in sync for live vouchers only
+              if (!voucher.is_demo) {
+                const liveVouchers = this.vouchers.filter((v) => !v.is_demo);
+                if (liveVouchers.length > 0) {
+                  localStorage.setItem(
+                    "vv_vouchers_cache",
+                    JSON.stringify(liveVouchers),
+                  );
+                }
+              }
+
+              if (confirmedOrder.is_demo) {
+                this.saveDemoOrder(confirmedOrder);
               }
 
               if (
@@ -3349,7 +3449,7 @@
               this.hasCopied = false;
               this.startMatrixScramble(this.realVoucherCode);
 
-              Promise.all([this.fetchWallet(), this.fetchMyOrders()]);
+              await Promise.all([this.fetchWallet(), this.fetchMyOrders()]);
               this.showToast(
                 "Voucher claimed & saved to Decrypted Vault",
                 "success",
@@ -3365,17 +3465,74 @@
             }
           },
 
-          showThrottleModal(seconds = 20) {
-            this.throttleSeconds = seconds;
+          get throttleProgress() {
+            if (this.throttleSeconds <= 0) return 100;
+            const total = Math.max(1, this.throttleTotalSeconds || 60);
+            return Math.max(
+              0,
+              Math.min(100, (this.throttleSeconds / total) * 100),
+            );
+          },
+
+          formatThrottleTime(totalSeconds) {
+            const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+            const mins = Math.floor(safe / 60);
+            const secs = safe % 60;
+            return (
+              String(mins).padStart(2, "0") +
+              ":" +
+              String(secs).padStart(2, "0")
+            );
+          },
+
+          checkDemoCheckoutThrottle() {
+            const now = Date.now();
+            this.demoClaimTimestamps = this.demoClaimTimestamps.filter(
+              (ts) => now - ts < 60000,
+            );
+            if (this.demoClaimTimestamps.length >= 3) {
+              const oldest = this.demoClaimTimestamps[0];
+              const waitSec = Math.max(
+                1,
+                Math.ceil((60000 - (now - oldest)) / 1000),
+              );
+              this.showThrottleModal(
+                waitSec,
+                "You can claim a maximum of 3 vouchers per minute. Your rate limiting is ON! Please wait for the timer to finish.",
+              );
+              return false;
+            }
+            this.demoClaimTimestamps.push(now);
+            return true;
+          },
+
+          showThrottleModal(seconds = 60, customMessage = "") {
+            const parsed = Number(seconds);
+            const safeSeconds =
+              Number.isFinite(parsed) && parsed > 0 ? Math.ceil(parsed) : 60;
+
+            this.throttleTitle = "Your Rate Limiting is ON!";
+            this.throttleMessage =
+              customMessage ||
+              "Your rate limiting is ON! Too many requests detected. Please wait for the timer to finish.";
+            this.throttleTotalSeconds = safeSeconds;
+            this.throttleSeconds = safeSeconds;
             this.throttleModalOpen = true;
             this.refreshIcons();
 
-            if (this.throttleInterval) clearInterval(this.throttleInterval);
+            if (this.throttleInterval) {
+              clearInterval(this.throttleInterval);
+              this.throttleInterval = null;
+            }
 
+            const endTime = Date.now() + safeSeconds * 1000;
             this.throttleInterval = setInterval(() => {
-              if (this.throttleSeconds > 0) {
-                this.throttleSeconds--;
-              } else {
+              const remaining = Math.max(
+                0,
+                Math.ceil((endTime - Date.now()) / 1000),
+              );
+              this.throttleSeconds = remaining;
+              if (remaining <= 0) {
                 clearInterval(this.throttleInterval);
                 this.throttleInterval = null;
               }
@@ -3477,6 +3634,77 @@
           },
         };
       }
+    </script>
+
+    <!-- ========================================== -->
+    <!-- GLOBAL HTTP 429 RATE LIMIT INTERCEPTOR     -->
+    <!-- ========================================== -->
+    <script>
+      (function () {
+        if (window.__vvRateLimitFetchWrapped) return;
+        window.__vvRateLimitFetchWrapped = true;
+
+        const originalFetch = window.fetch;
+        if (typeof originalFetch !== "function") return;
+
+        window.fetch = async function (...args) {
+          const response = await originalFetch.call(window, ...args);
+
+          if (response && response.status === 429) {
+            const reqUrl = String(
+              typeof args[0] === "string"
+                ? args[0]
+                : (args[0] && args[0].url) || "",
+            ).toLowerCase();
+
+            let waitSeconds = 60;
+            const retryHeader = response.headers.get("Retry-After");
+            const parsedHeader = Number(retryHeader);
+            if (
+              retryHeader &&
+              Number.isFinite(parsedHeader) &&
+              parsedHeader > 0
+            ) {
+              waitSeconds = parsedHeader;
+            }
+
+            let message =
+              "Your rate limiting is ON! Too many requests detected. Please wait for the timer to finish.";
+
+            if (reqUrl.includes("send-otp")) {
+              message =
+                "Email OTP limit reached (max 2 per minute). Your rate limiting is ON! Please wait for the timer to finish.";
+            } else if (
+              reqUrl.includes("auth/login") ||
+              reqUrl.includes("verify-otp")
+            ) {
+              message =
+                "Password login limit reached (max 6 per minute). Your rate limiting is ON! Please wait for the timer to finish.";
+            } else if (reqUrl.includes("checkout")) {
+              message =
+                "You can claim a maximum of 3 vouchers per minute. Your rate limiting is ON! Please wait for the timer to finish.";
+            }
+
+            try {
+              const data = await response.clone().json();
+              const parsedWait = Number(data && data.wait_seconds);
+              if (Number.isFinite(parsedWait) && parsedWait > 0) {
+                waitSeconds = parsedWait;
+              }
+            } catch (_) {
+              // Keep header/default waitSeconds
+            }
+
+            window.dispatchEvent(
+              new CustomEvent("vv-rate-limited", {
+                detail: { waitSeconds, message },
+              }),
+            );
+          }
+
+          return response;
+        };
+      })();
     </script>
   </body>
 </html>
