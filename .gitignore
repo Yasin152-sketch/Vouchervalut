@@ -31,3 +31,6 @@ Thumbs.db
 templates/index.html
 # VS Code local config
 .vscode/
+
+node_modules/
+
