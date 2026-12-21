@@ -520,7 +520,7 @@
               class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg vv-btn-theme font-medium text-xs transition-colors duration-150 whitespace-nowrap shrink-0"
             >
               <i data-lucide="key-round" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Sign in</span>
+              <span>Account</span>
             </button>
           </template>
         </div>
@@ -578,18 +578,6 @@
       <header class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div class="lg:col-span-7 space-y-5">
-            <div
-              class="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 bg-vault-900 border border-white/[0.07] px-2.5 py-1 rounded"
-            >
-              <span class="w-1.5 h-1.5 rounded-sm bg-emerald-400"></span>
-              <span x-show="!isDemoMode"
-                >Bank-Grade AES-256 Encrypted Digital Vouchers</span
-              >
-              <span x-show="isDemoMode" x-cloak
-                >PostgreSQL Row-Level Concurrency Protection</span
-              >
-            </div>
-
             <h1
               class="text-3xl sm:text-5xl font-bold tracking-tight text-zinc-100 leading-[1.12]"
             >
@@ -665,7 +653,7 @@
                 <div
                   class="absolute inset-0 bg-gradient-to-t from-vault-900 via-vault-900/60 to-transparent"
                 ></div>
-                <div
+                <!-- <div
                   class="absolute bottom-3 left-5 right-5 flex items-center justify-between"
                 >
                   <div class="flex items-center gap-2">
@@ -716,6 +704,82 @@
                   class="pt-1 flex items-center justify-between text-xs text-zinc-500"
                 >
                   <span x-show="!isDemoMode">Instant encrypted settlement</span>
+                  <span x-show="isDemoMode" x-cloak
+                    >Throttle: 3 checkouts / min</span
+                  > -->
+
+                <div
+                  class="absolute bottom-3 left-5 right-5 flex items-center justify-between"
+                >
+                  <div class="flex items-center gap-2">
+                    <span x-show="!isDemoMode" class="inline-flex">
+                      <i
+                        data-lucide="shield-check"
+                        class="w-4 h-4 text-zinc-100"
+                      ></i>
+                    </span>
+                    <span x-show="isDemoMode" x-cloak class="inline-flex">
+                      <i data-lucide="cpu" class="w-4 h-4 text-zinc-100"></i>
+                    </span>
+                    <span class="text-xs font-semibold text-zinc-100">
+                      <span x-show="!isDemoMode">Vault Security</span>
+                      <span x-show="isDemoMode" x-cloak
+                        >Cryptographic Telemetry</span
+                      >
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-5 space-y-3.5">
+                <div class="space-y-2 font-mono text-xs">
+                  <div
+                    class="flex items-center justify-between bg-vault-950 px-3 py-2 rounded-lg border border-white/[0.05]"
+                  >
+                    <span class="text-zinc-500">
+                      <span x-show="!isDemoMode">Code Protection</span>
+                      <span x-show="isDemoMode" x-cloak>Storage Cipher</span>
+                    </span>
+                    <span class="text-zinc-100">
+                      <span x-show="!isDemoMode">Locked &amp; Private</span>
+                      <span x-show="isDemoMode" x-cloak>AES-256 Fernet</span>
+                    </span>
+                  </div>
+                  <div
+                    class="flex items-center justify-between bg-vault-950 px-3 py-2 rounded-lg border border-white/[0.05]"
+                  >
+                    <span class="text-zinc-500">
+                      <span x-show="!isDemoMode">Wallet Balance</span>
+                      <span x-show="isDemoMode" x-cloak>Balance Control</span>
+                    </span>
+                    <span class="text-zinc-100">
+                      <span x-show="!isDemoMode">Admin Managed</span>
+                      <span x-show="isDemoMode" x-cloak>Admin-Only RBAC</span>
+                    </span>
+                  </div>
+                  <div
+                    class="flex items-center justify-between bg-vault-950 px-3 py-2 rounded-lg border border-white/[0.05]"
+                  >
+                    <span class="text-zinc-500">
+                      <span x-show="!isDemoMode">Account Status</span>
+                      <span x-show="isDemoMode" x-cloak>Session State</span>
+                    </span>
+                    <span class="text-zinc-100 flex items-center gap-1.5">
+                      <span
+                        class="w-1.5 h-1.5 rounded-sm"
+                        :class="isAuthenticated ? 'bg-emerald-400' : 'bg-zinc-500'"
+                      ></span>
+                      <span
+                        x-text="isAuthenticated ? (isAdmin ? 'Admin Session' : (isDemoMode ? 'Authenticated' : 'Signed In')) : 'Guest Mode'"
+                      ></span>
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  class="pt-1 flex items-center justify-between text-xs text-zinc-500"
+                >
+                  <span x-show="!isDemoMode">Instant &amp; safe delivery</span>
                   <span x-show="isDemoMode" x-cloak
                     >Throttle: 3 checkouts / min</span
                   >
@@ -1721,9 +1785,6 @@
             >© 2026 VoucherValut. All rights reserved.</span
           >
         </div>
-        <div class="font-mono text-[11px] text-zinc-500">
-          AES-256 Fernet • PostgreSQL Row Locks • SimpleJWT
-        </div>
       </div>
     </footer>
 
@@ -1756,26 +1817,36 @@
         </div>
 
         <div
-          class="grid grid-cols-2 gap-1.5 p-1 bg-vault-950 border border-white/[0.08] rounded-xl mb-4 font-mono text-xs"
+          class="grid grid-cols-3 gap-1 p-1 bg-vault-950 border border-white/[0.08] rounded-xl mb-4 font-mono text-[11px]"
         >
           <button
             type="button"
-            @click="authTab = 'password'; loginError = ''"
+            @click="authTab = 'password'; loginError = ''; registerError = ''"
             :class="authTab === 'password' ? 'vv-btn-theme font-semibold' : 'text-zinc-400 hover:text-zinc-200'"
-            class="py-1.5 px-3 rounded-lg transition text-center flex items-center justify-center gap-1.5"
+            class="py-1.5 px-2 rounded-lg transition text-center flex items-center justify-center gap-1 whitespace-nowrap"
           >
-            <i data-lucide="key" class="w-3.5 h-3.5"></i>
+            <i data-lucide="key" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Password</span>
           </button>
 
           <button
             type="button"
-            @click="authTab = 'otp'; loginError = ''; authStep = 'phone'"
+            @click="authTab = 'otp'; loginError = ''; registerError = ''; authStep = 'phone'"
             :class="authTab === 'otp' ? 'vv-btn-theme font-semibold' : 'text-zinc-400 hover:text-zinc-200'"
-            class="py-1.5 px-3 rounded-lg transition text-center flex items-center justify-center gap-1.5"
+            class="py-1.5 px-2 rounded-lg transition text-center flex items-center justify-center gap-1 whitespace-nowrap"
           >
-            <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+            <i data-lucide="mail" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Email OTP</span>
+          </button>
+
+          <button
+            type="button"
+            @click="authTab = 'register'; loginError = ''; registerError = ''"
+            :class="authTab === 'register' ? 'vv-btn-theme font-semibold' : 'text-zinc-400 hover:text-zinc-200'"
+            class="py-1.5 px-2 rounded-lg transition text-center flex items-center justify-center gap-1 whitespace-nowrap"
+          >
+            <i data-lucide="user-plus" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Create Acc</span>
           </button>
         </div>
 
@@ -1937,6 +2008,166 @@
               </button>
             </div>
           </div>
+        </div>
+
+        <!-- TAB 3: CREATE ACCOUNT -->
+        <div x-show="authTab === 'register'" x-cloak>
+          <form @submit.prevent="submitRegister()" class="space-y-3">
+            <div>
+              <label
+                class="block text-xs font-mono text-zinc-400 mb-1 uppercase"
+                >Choose Username</label
+              >
+              <input
+                type="text"
+                x-model="registerForm.username"
+                required
+                minlength="3"
+                maxlength="30"
+                autocomplete="username"
+                placeholder="e.g. yasin_07"
+                class="w-full bg-vault-950 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 font-mono focus:outline-none vv-input"
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-mono text-zinc-400 uppercase"
+                  >Set Password</label
+                >
+                <button
+                  type="button"
+                  @click="suggestStrongPassword()"
+                  class="text-[11px] font-mono text-emerald-400 hover:underline"
+                >
+                  Suggest strong
+                </button>
+              </div>
+              <div class="relative">
+                <input
+                  :type="showRegisterPassword ? 'text' : 'password'"
+                  x-model="registerForm.password"
+                  required
+                  autocomplete="new-password"
+                  placeholder="Create a strong password"
+                  style="padding-right: 2.5rem"
+                  class="w-full bg-vault-950 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 font-mono focus:outline-none vv-input"
+                />
+                <button
+                  type="button"
+                  @click="showRegisterPassword = !showRegisterPassword"
+                  aria-label="Toggle password visibility"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-100 transition-colors"
+                >
+                  <span x-show="!showRegisterPassword" class="inline-flex">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <span x-show="showRegisterPassword" class="inline-flex">
+                    <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                  </span>
+                </button>
+              </div>
+
+              <!-- Live Password Strength Meter & Suggestions -->
+              <div
+                x-show="registerForm.password.length > 0"
+                class="mt-2 p-2.5 rounded-lg bg-vault-950 border border-white/[0.06] space-y-2"
+              >
+                <div
+                  class="flex items-center justify-between text-[11px] font-mono"
+                >
+                  <span class="text-zinc-500">Strength</span>
+                  <span
+                    class="font-semibold"
+                    :style="'color: ' + passwordStrength.color"
+                    x-text="passwordStrength.label"
+                  ></span>
+                </div>
+                <div
+                  class="w-full overflow-hidden"
+                  style="
+                    height: 4px;
+                    border-radius: 9999px;
+                    background: rgba(255, 255, 255, 0.08);
+                  "
+                >
+                  <div
+                    class="h-full"
+                    :style="'width: ' + passwordStrength.percent + '%; background-color: ' + passwordStrength.color + '; transition: width 180ms ease;'"
+                  ></div>
+                </div>
+                <div class="grid grid-cols-2 gap-1 text-[10px] font-mono">
+                  <span
+                    :class="passwordStrength.checks.length ? 'text-emerald-400' : 'text-zinc-500'"
+                    >✓ 8+ characters</span
+                  >
+                  <span
+                    :class="passwordStrength.checks.upper ? 'text-emerald-400' : 'text-zinc-500'"
+                    >✓ Uppercase (A-Z)</span
+                  >
+                  <span
+                    :class="passwordStrength.checks.lower ? 'text-emerald-400' : 'text-zinc-500'"
+                    >✓ Lowercase (a-z)</span
+                  >
+                  <span
+                    :class="passwordStrength.checks.number ? 'text-emerald-400' : 'text-zinc-500'"
+                    >✓ Number (0-9)</span
+                  >
+                  <span
+                    :class="passwordStrength.checks.special ? 'text-emerald-400' : 'text-zinc-500'"
+                    >✓ Symbol (@#$!)</span
+                  >
+                </div>
+                <p
+                  x-show="passwordStrength.suggestion"
+                  class="text-[11px] text-zinc-400"
+                  x-text="passwordStrength.suggestion"
+                ></p>
+              </div>
+            </div>
+
+            <div>
+              <label
+                class="block text-xs font-mono text-zinc-400 mb-1 uppercase"
+                >Confirm Password</label
+              >
+              <input
+                :type="showRegisterPassword ? 'text' : 'password'"
+                x-model="registerForm.confirm_password"
+                required
+                autocomplete="new-password"
+                placeholder="Re-enter password"
+                class="w-full bg-vault-950 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 font-mono focus:outline-none vv-input"
+              />
+              <p
+                x-show="registerForm.confirm_password.length > 0 && registerForm.password !== registerForm.confirm_password"
+                class="text-[11px] text-rose-300 mt-1 font-mono"
+              >
+                Passwords do not match
+              </p>
+            </div>
+
+            <div
+              x-show="registerError"
+              class="p-2.5 bg-rose-500/10 border border-rose-500/30 rounded-lg text-rose-300 text-xs"
+              x-text="registerError"
+            ></div>
+
+            <button
+              type="submit"
+              :disabled="isRegistering"
+              class="w-full py-2.5 rounded-xl vv-btn-theme font-medium text-xs transition flex items-center justify-center gap-2"
+            >
+              <i
+                data-lucide="loader-2"
+                class="w-3.5 h-3.5 animate-spin"
+                x-show="isRegistering"
+              ></i>
+              <span
+                x-text="isRegistering ? 'Creating Account...' : 'Create Account →'"
+              ></span>
+            </button>
+          </form>
         </div>
       </div>
     </div>
@@ -2353,6 +2584,10 @@
           isLoggingIn: false,
           loginError: "",
           loginForm: { username: "", password: "" },
+          registerForm: { username: "", password: "", confirm_password: "" },
+          isRegistering: false,
+          registerError: "",
+          showRegisterPassword: false,
 
           // Wallet & Admin Balance Control state
           walletBalance: "0.00",
@@ -2517,6 +2752,7 @@
             this.$watch("myOrders", () => this.refreshIcons());
             this.$watch("throttleModalOpen", () => this.refreshIcons());
             this.$watch("qrModalOpen", () => this.refreshIcons());
+            this.$watch("authTab", () => this.refreshIcons());
           },
 
           handleBrandTap() {
@@ -2866,6 +3102,154 @@
               await this.claimVoucher(targetVoucher);
             } finally {
               this.isVerifyingQr = false;
+            }
+          },
+
+          get passwordStrength() {
+            const pwd = this.registerForm.password || "";
+            const checks = {
+              length: pwd.length >= 8,
+              upper: /[A-Z]/.test(pwd),
+              lower: /[a-z]/.test(pwd),
+              number: /[0-9]/.test(pwd),
+              special: /[^A-Za-z0-9\s]/.test(pwd),
+            };
+            const score = Object.values(checks).filter(Boolean).length;
+            let label = "Weak";
+            let color = "#f43f5e";
+            if (score === 3) {
+              label = "Fair";
+              color = "#f59e0b";
+            } else if (score === 4) {
+              label = "Good";
+              color = "#38bdf8";
+            } else if (score === 5) {
+              label = "Strong";
+              color = "#10b981";
+            }
+
+            const missing = [];
+            if (!checks.length) missing.push("8+ chars");
+            if (!checks.upper) missing.push("uppercase letter");
+            if (!checks.lower) missing.push("lowercase letter");
+            if (!checks.number) missing.push("number");
+            if (!checks.special) missing.push("symbol (@#$!)");
+
+            return {
+              score,
+              percent: Math.max(12, score * 20),
+              label,
+              color,
+              checks,
+              suggestion: missing.length
+                ? "Add: " + missing.join(", ")
+                : "Great! Strong password ready.",
+            };
+          },
+
+          suggestStrongPassword() {
+            const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+            const lower = "abcdefghijkmnopqrstuvwxyz";
+            const digits = "23456789";
+            const symbols = "@#$!&*";
+            const all = upper + lower + digits + symbols;
+            const pick = (set) => set[Math.floor(Math.random() * set.length)];
+
+            const chars = [
+              pick(upper),
+              pick(lower),
+              pick(digits),
+              pick(symbols),
+            ];
+            while (chars.length < 12) {
+              chars.push(pick(all));
+            }
+            for (let i = chars.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [chars[i], chars[j]] = [chars[j], chars[i]];
+            }
+            const generated = chars.join("");
+            this.registerForm.password = generated;
+            this.registerForm.confirm_password = generated;
+            this.showRegisterPassword = true;
+            this.registerError = "";
+            this.refreshIcons();
+          },
+
+          async submitRegister() {
+            this.registerError = "";
+            const username = (this.registerForm.username || "").trim();
+            const password = this.registerForm.password || "";
+            const confirmPassword = this.registerForm.confirm_password || "";
+
+            if (!/^[A-Za-z0-9_.-]{3,30}$/.test(username)) {
+              this.registerError =
+                "Username must be 3-30 chars (letters, numbers, _, ., - only).";
+              return;
+            }
+            if (this.passwordStrength.score < 5) {
+              this.registerError =
+                "Please use a strong password (8+ chars, uppercase, lowercase, number, and symbol).";
+              return;
+            }
+            if (password !== confirmPassword) {
+              this.registerError = "Passwords do not match.";
+              return;
+            }
+
+            this.isRegistering = true;
+            try {
+              const response = await fetch("/api/v1/auth/register/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  username,
+                  password,
+                  confirm_password: confirmPassword,
+                }),
+              });
+
+              if (response.status === 429) {
+                return;
+              }
+
+              // const data = await response.json();
+              // if (!response.ok) {
+              //   throw new Error(
+              //     data.error || data.detail || "Account creation failed.",
+              //   );
+              // }
+
+              const contentType = response.headers.get("content-type") || "";
+              if (!contentType.includes("application/json")) {
+                throw new Error(
+                  `Server returned HTTP ${response.status}. Verify /api/v1/auth/register/ and restart server.`,
+                );
+              }
+              const data = await response.json();
+              const createdUsername = data.username || username;
+              this.registerForm = {
+                username: "",
+                password: "",
+                confirm_password: "",
+              };
+              this.showRegisterPassword = false;
+              this.loginError = "";
+              this.loginForm = {
+                username: createdUsername,
+                password: "",
+              };
+              this.authTab = "password";
+              this.showToast(
+                `Account @${createdUsername} created! Sign in with your password.`,
+                "success",
+              );
+            } catch (err) {
+              this.registerError =
+                err.message || "Unable to create account. Please try again.";
+            } finally {
+              this.isRegistering = false;
+              this.refreshIcons();
             }
           },
 
@@ -3676,6 +4060,7 @@
                 "Email OTP limit reached (max 2 per minute). Your rate limiting is ON! Please wait for the timer to finish.";
             } else if (
               reqUrl.includes("auth/login") ||
+              reqUrl.includes("auth/register") ||
               reqUrl.includes("verify-otp")
             ) {
               message =

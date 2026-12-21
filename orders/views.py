@@ -3,6 +3,7 @@ import uuid
 from decimal import Decimal, InvalidOperation
 from datetime import timedelta, timezone as dt_timezone
 import requests
+import re
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
@@ -23,6 +24,7 @@ from vouchers.models import Voucher
 from .models import IdempotencyLog, Order, PhoneOTP, Wallet
 from .throttles import CheckoutRateThrottle
 from .throttles import CheckoutRateThrottle, LoginRateThrottle, OTPRateThrottle
+from django.db import IntegrityError, transaction
 
 MAX_WALLET_BALANCE = Decimal("99999999.99")
 INITIAL_WALLET_BALANCE = Decimal("1000.00")
@@ -387,6 +389,181 @@ class StandardLoginView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+# @method_decorator(csrf_exempt, name="dispatch")
+# class RegisterUserView(APIView):
+#     authentication_classes = []
+#     permission_classes = [AllowAny]
+
+#     def post(self, request):
+#         username = str(request.data.get("username", "")).strip()
+#         password = str(request.data.get("password", ""))
+#         confirm_password = str(request.data.get("confirm_password", ""))
+
+#         if not username or not password:
+#             return Response(
+#                 {"error": "Username and password are both required."},
+#                 status=status.HTTP_400_BAD_REQUEST,
+#             )
+
+#         if not re.fullmatch(r"[A-Za-z0-9_.-]{3,30}", username):
+#             return Response(
+#                 {
+#                     "error": "Username must be 3-30 characters and use only letters, numbers, _, ., or -."
+#                 },
+#                 status=status.HTTP_400_BAD_REQUEST,
+#             )
+
+#         if password != password.strip():
+#             return Response(
+#                 {"error": "Password cannot start or end with spaces."},
+#                 status=status.HTTP_400_BAD_REQUEST,
+#             )
+
+#         if len(password) < 8:
+#             return Response(
+#                 {"error": "Password must be at least 8 characters long."},
+#                 status=status.HTTP_400_BAD_REQUEST,
+#             )
+
+#         if not (
+#             re.search(r"[A-Z]", password)
+#             and re.search(r"[a-z]", password)
+#             and re.search(r"[0-9]", password)
+#             and re.search(r"[^A-Za-z0-9\s]", password)
+#         ):
+#             return Response(
+#                 {
+#                     "error": "Password must include uppercase, lowercase, a number, and a special character."
+#                 },
+#                 status=status.HTTP_400_BAD_REQUEST,
+#             )
+
+#         if confirm_password and password != confirm_password:
+#             return Response(
+#                 {"error": "Passwords do not match."},
+#                 status=status.HTTP_400_BAD_REQUEST,
+#             )
+
+#         if User.objects.filter(username__iexact=username).exists():
+#             return Response(
+#                 {"error": "This username is already taken. Please choose another."},
+#                 status=status.HTTP_409_CONFLICT,
+#             )
+#         try:
+#             with transaction.atomic():
+#                 user = User.objects.create_user(
+#                     username=username,
+#                     password=password,
+#                 )
+#                 Wallet.objects.get_or_create(
+#                     user=user,
+#                     defaults={"balance": INITIAL_WALLET_BALANCE},
+#                 )
+#         except IntegrityError:
+#             return Response(
+#                 {"error": "This username is already taken. Please choose another."},
+#                 status=status.HTTP_409_CONFLICT,
+#             )
+#         except Exception as e:
+#             return Response(
+#                 {"error": f"Registration failed: {str(e)}"},
+#                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+#             )
+
+
+@method_decorator(csrf_exempt, name="dispatch")
+class RegisterUserView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        try:
+            username = str(request.data.get("username", "")).strip()
+            password = str(request.data.get("password", ""))
+            confirm_password = str(request.data.get("confirm_password", ""))
+
+            if not username or not password:
+                return Response(
+                    {"error": "Username and password are both required."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if not re.fullmatch(r"[A-Za-z0-9_.-]{3,30}", username):
+                return Response(
+                    {
+                        "error": "Username must be 3-30 characters and use only letters, numbers, _, ., or -."
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if password != password.strip():
+                return Response(
+                    {"error": "Password cannot start or end with spaces."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if len(password) < 8:
+                return Response(
+                    {"error": "Password must be at least 8 characters long."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if not (
+                re.search(r"[A-Z]", password)
+                and re.search(r"[a-z]", password)
+                and re.search(r"[0-9]", password)
+                and re.search(r"[^A-Za-z0-9\s]", password)
+            ):
+                return Response(
+                    {
+                        "error": "Password must include uppercase, lowercase, a number, and a special character."
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if confirm_password and password != confirm_password:
+                return Response(
+                    {"error": "Passwords do not match."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if User.objects.filter(username__iexact=username).exists():
+                return Response(
+                    {"error": "This username is already taken. Please choose another."},
+                    status=status.HTTP_409_CONFLICT,
+                )
+
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=username,
+                    password=password,
+                )
+                Wallet.objects.get_or_create(
+                    user=user,
+                    defaults={"balance": INITIAL_WALLET_BALANCE},
+                )
+
+            return Response(
+                {
+                    "status": "success",
+                    "message": f"Account @{user.username} created! Now sign in from the Password tab.",
+                    "username": user.username,
+                },
+                status=status.HTTP_201_CREATED,
+            )
+
+        except IntegrityError:
+            return Response(
+                {"error": "This username is already taken. Please choose another."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        except Exception as e:
+            return Response(
+                {"error": f"Registration Error: {type(e).__name__}: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
 
 # ==========================================
