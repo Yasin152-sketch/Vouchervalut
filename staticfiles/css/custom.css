@@ -1,0 +1,149 @@
+[x-cloak] {
+  display: none !important;
+}
+
+button,
+a,
+select,
+input {
+  touch-action: manipulation;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural hairline grid */
+.bg-grid-pattern {
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+}
+
+/* Hardware-accelerated Parallax Layer */
+.parallax-layer {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+/* Scroll-Triggered Fade-In & Slide-Up (Below-the-fold only) */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  will-change: opacity, transform;
+  transition:
+    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Neutral Matte Card with 1px top specular highlight */
+.designer-card {
+  background-color: #0f1117;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.designer-card-interactive {
+  background-color: #0f1117;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.designer-card-interactive:hover {
+  background-color: #161922;
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translate3d(0, -2px, 0);
+}
+
+/* Crisp architectural ticket cutouts aligned to the perforated divider */
+.ticket-notch-left,
+.ticket-notch-right {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background-color: #08090d;
+  border-radius: 2px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ticket-notch-left {
+  left: -26px;
+}
+.ticket-notch-right {
+  right: -26px;
+}
+
+@keyframes vvThrottlePulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.vv-throttle-dot-pulse {
+  animation: vvThrottlePulse 1.2s infinite;
+}
+
+::selection {
+  background-color: #1e2230;
+  color: #ffffff;
+}
+
+/* Primary Button matched to #0F1117 Obsidian Vault Theme */
+.vv-btn-theme {
+  background-color: #0f1117;
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.vv-btn-theme:hover:not(:disabled) {
+  background-color: #161922;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.vv-btn-theme:active:not(:disabled) {
+  background-color: #1e2230;
+}
+
+.vv-btn-theme:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.vv-input:focus {
+  border-color: rgba(255, 255, 255, 0.28);
+}
